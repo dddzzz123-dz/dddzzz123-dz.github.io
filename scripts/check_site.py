@@ -28,7 +28,7 @@ def main():
     failures = []
     files = [p for p in SITE.rglob("*") if p.is_file()]
     text_suffixes = {".html", ".css", ".js", ".json", ".svg"}
-    allowed_suffixes = text_suffixes | {".jpg", ".jpeg", ".png", ".webp", ".pdf"}
+    allowed_suffixes = text_suffixes | {".jpg", ".jpeg", ".png", ".webp"}
     private_patterns = [
         r"[A-Za-z]:[\\/](?:Users|HuaweiMoveData)", r"file://",
         r"(?i)(?:api[_-]?key|access[_-]?token|secret[_-]?key)\s*[=:]\s*['\"][^'\"]{8,}",
@@ -72,7 +72,7 @@ def main():
             elif target.fragment and resolved in parsed and target.fragment not in parsed[resolved].ids:
                 failures.append(f"Missing anchor: {path.name} -> {href}")
     assert not failures, "\n".join(failures)
-    required = [SITE / "index.html", SITE / "assets/github.css", SITE / "assets/github.js", SITE / "data/repos.js", SITE / "assets/daiying-resume.pdf"]
+    required = [SITE / "index.html", SITE / "assets/github.css", SITE / "assets/github.js", SITE / "data/repos.js"]
     assert all(path.is_file() for path in required), "Required portfolio files are missing"
     print(f"PASS: {len(files)} public files; local links, anchors, assets and publication patterns checked.")
 
