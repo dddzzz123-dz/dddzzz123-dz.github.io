@@ -58,7 +58,7 @@ def main():
             if target.scheme or target.netloc:
                 if target.scheme == "mailto":
                     continue
-                if target.scheme != "https" or target.netloc not in {"github.com", "dddzzz123-dz.github.io"}:
+                if target.scheme != "https" or target.netloc not in {"github.com", "dddzzz123-dz.github.io", "avatars.githubusercontent.com"}:
                     failures.append(f"Unexpected remote dependency/link in {path.name}: {href}")
                 continue
             resolved = (path.parent / unquote(target.path)).resolve() if target.path else path
