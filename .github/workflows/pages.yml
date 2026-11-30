@@ -24,7 +24,6 @@ jobs:
           cp site/assets/github.css .pages/assets/github.css
           cp site/assets/github.js .pages/assets/github.js
           cp site/assets/favicon.svg .pages/assets/favicon.svg
-          cp site/assets/daiying-resume.pdf .pages/assets/daiying-resume.pdf
           cp site/assets/previews/*.png .pages/assets/previews/
           cp site/data/repos.js .pages/data/repos.js
       - uses: actions/configure-pages@v5
