@@ -2,6 +2,7 @@ window.REPO_DATA = {
   profile: "https://github.com/dddzzz123-dz",
   web: [
     {name:"cityu-msaib-course-board", title:"模拟选课网站", description:"集合选课时需要查找的课程信息、课程评价和个人体验，支持筛选课程、快速排课并导出课表。", preview:"assets/previews/cityu-course-board.png", repo:"https://github.com/dddzzz123-dz/cityu-msaib-course-board", live:"https://dddzzz123-dz.github.io/cityu-msaib-course-board/"},
+    {name:"is5312-study", title:"IS5312 复习网站", description:"把课程内容、练习、期末样题、错题和复习进度整理在一个 Windows 2000 风格的学习网站里。", preview:"https://opengraph.githubassets.com/1/dddzzz123-dz/is5312-study", repo:"https://github.com/dddzzz123-dz/is5312-study", live:"https://dddzzz123-dz.github.io/is5312-study/"},
     {name:"rental-maps", title:"地铁通勤租房", description:"用于筛选房源、比较租金与位置，并查看从房源到地铁站的通勤路线。", children:[
       {name:"luohu-rental-map", title:"罗湖通勤租房地图", description:"以终点为中心，沿地铁线路向外探索房源。", preview:"assets/previews/luohu-rental-map.png", live:"https://dddzzz123-dz.github.io/luohu-rental-map/"},
       {name:"beishatan-rental-map", title:"北沙滩租房地图", description:"以北沙滩站为中心，向四周发散查找房源。", preview:"assets/previews/beishatan-rental-map.png", live:"https://dddzzz123-dz.github.io/beishatan-rental-map/"}
