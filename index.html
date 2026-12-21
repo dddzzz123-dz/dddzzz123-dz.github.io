@@ -1,60 +1,93 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="dddzzz123-dz 的 GitHub 项目、网页、Agent Skill 与插件。">
-  <meta name="theme-color" content="#f5f5f1">
-  <title>dddzzz123-dz / GitHub 项目</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/github.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="./night/">
+<meta name="description" content="dddzzz123-dz 的月下花圃">
+<title>dddzzz123-dz · 月下花圃</title>
+<link rel="stylesheet" href="../garden.css">
+<link rel="stylesheet" href="moon.css?v=jade">
+<link rel="preload" href="sky.png" as="image">
+<link rel="preload" href="east.png" as="image">
+<link rel="preload" href="bloom.png" as="image">
+<link rel="prefetch" href="hybrids.png" as="image">
+<link rel="prefetch" href="moon-dealers.png" as="image">
+<link rel="prefetch" href="evolved.png" as="image">
+<link rel="preload" href="dealer.png" as="image">
+<link rel="preload" href="clockwork.png" as="image">
+<script defer src="../assets/lucide.min.js"></script>
+<script type="module" src="main.js?v=jade"></script>
+<link rel="preload" href="letter.png" as="image">
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到正文</a>
-  <header class="contact-bar">
-    <div class="contact-inner">
-      <a href="https://github.com/dddzzz123-dz" target="_blank" rel="noopener"><b>GitHub</b>dddzzz123-dz ↗</a>
-      <a href="mailto:daisyblue6600@gmail.com"><b>邮箱</b>daisyblue6600@gmail.com</a>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero wrap" id="top">
-      <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap">
-        <a href="https://github.com/dddzzz123-dz" target="_blank" rel="noopener" aria-label="打开 dddzzz123-dz 的 GitHub 主页">
-          <img src="https://avatars.githubusercontent.com/u/212578866?v=4" alt="dddzzz123-dz 的 GitHub 头像" width="96" height="96" style="display:block;width:96px;height:96px;border-radius:50%;border:1px solid var(--line)">
-        </a>
-        <div>
-          <p class="eyebrow">GITHUB PROFILE</p>
-          <h1 style="font-family:var(--mono);font-size:clamp(30px,5vw,56px);letter-spacing:0">dddzzz123-dz</h1>
-        </div>
-      </div>
-    </section>
-
-    <section class="dashboard wrap" aria-label="项目分类">
-      <div class="column column-web" id="web">
-        <div class="column-heading"><span class="section-label">网页</span></div>
-        <span id="rental-results" class="anchor-target" aria-hidden="true"></span>
-        <div id="web-projects" class="web-list"></div>
-      </div>
-      <div class="column column-skills" id="skills">
-        <div class="column-heading"><span class="section-label">Skill</span></div>
-        <span id="metro-rental-skill" class="anchor-target" aria-hidden="true"></span>
-        <div id="skill-list" class="skill-list"></div>
-      </div>
-      <div class="column column-plugins" id="plugins">
-        <div class="column-heading"><span class="section-label">插件</span></div>
-        <span id="collection-plugins" class="anchor-target" aria-hidden="true"></span>
-        <div id="plugin-list" class="plugin-list"></div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer wrap">
-    <span>dddzzz123-dz</span>
-    <a href="#top">回到顶部 ↑</a>
-  </footer>
-  <script src="data/repos.js"></script>
-  <script src="assets/github.js"></script>
+<canvas id="yard" aria-hidden="true"></canvas>
+<canvas id="flight" aria-hidden="true"></canvas>
+<canvas id="clouds" aria-hidden="true"></canvas>
+<main aria-label="作品"></main>
+<section id="arrival" aria-label="来自后院的信">
+ <div id="visitors" aria-hidden="true"><i></i><i></i><i></i></div>
+ <button id="seal" aria-label="拆开来信，进入守院挑战"><img src="letter.png" alt=""></button>
+ <button id="letter" hidden aria-label="月眼密信，进入守院挑战">
+  <img src="cipher.svg" alt="">
+ </button>
+ <button id="skip" class="wood" aria-label="直接看作品" title="直接看作品"><i data-lucide="skip-forward"></i></button>
+</section>
+<nav id="pages" hidden><button class="wood" id="prev" aria-label="上一块地"><i data-lucide="chevron-left"></i></button><span></span><button id="next" class="wood" aria-label="下一块地"><i data-lucide="chevron-right"></i></button></nav>
+<footer hidden>
+ <a id="github" class="wood" target="_blank" rel="noopener" aria-label="GitHub · dddzzz123-dz" href="https://github.com/dddzzz123-dz"><i data-lucide="github"></i></a>
+ <button id="mail" class="wood" aria-label="复制邮箱"><i data-lucide="mail"></i></button>
+ <button id="play" class="wood" aria-label="守住后院"><i data-lucide="swords"></i></button>
+ <button id="catalog" class="wood" aria-label="全部作品"><i data-lucide="book-open"></i></button>
+ <button class="wood music-toggle" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
+</footer>
+<audio id="grasswalk" preload="metadata" loop src="./grasswalk.mp3"></audio>
+<section id="music" aria-label="音乐与音效" hidden>
+ <div class="music-tools">
+  <select id="track" aria-label="选择曲目">
+   <option value="grasswalk" selected>Grasswalk (In-Game)</option>
+   <option value="1549916388">Grasswalk · Bandcamp</option>
+   <option value="2520396159">Crazy Dave (Intro Theme)</option>
+   <option value="1851008476">Choose Your Seeds</option>
+   <option value="789272966">Zen Garden</option>
+   <option value="2979589477">Loonboon</option>
+   <option value="garden">月下花圃 · 原创</option>
+   <option value="off">关闭配乐</option>
+  </select>
+  <button id="sound" aria-label="关闭操作与打击音效" aria-pressed="true"></button>
+  <button id="insects" aria-label="关闭昆虫声" aria-pressed="true"></button>
+  <a href="https://laurashigihara.bandcamp.com/album/plants-vs-zombies-soundtrack" target="_blank" rel="noopener noreferrer" title="在 Bandcamp 打开原声专辑" aria-label="在 Bandcamp 打开原声专辑"><i data-lucide="external-link"></i></a>
+  <button id="stopMusic" title="停止音乐" aria-label="停止音乐"><i data-lucide="square"></i></button>
+  <button id="foldMusic" title="收起播放器" aria-label="收起播放器"><i data-lucide="chevron-down"></i></button>
+ </div>
+ <div id="bandcamp" hidden></div>
+</section>
+<section id="combat" hidden aria-label="守住后院">
+ <button class="wood music-toggle" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
+ <button id="backGarden" class="wood" aria-label="回到作品花园" title="回到作品花园"><i data-lucide="arrow-left"></i></button>
+ <div id="stats"><span id="lives"></span><span id="wave"></span><button class="wood" id="pause" title="暂停" aria-label="暂停"><i data-lucide="pause"></i></button></div>
+ <div id="belt"><output id="combatNote" hidden></output><strong id="mana" title="月光"><i data-lucide="moon"></i><span></span></strong><div id="choices"></div><button class="wood" id="freeze" aria-label="月蚀：冻结全场"><i data-lucide="snowflake"></i><span></span></button></div>
+</section>
+<dialog id="score">
+ <h2></h2><p></p>
+ <button id="resume" class="wood">继续</button>
+ <button id="again" class="wood">再来一局</button>
+ <button id="leave" class="wood">回花园</button>
+</dialog>
+<dialog id="list" aria-labelledby="listTitle">
+  <div class="bar"><h2 id="listTitle">全部作品</h2><button data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+  <div id="rows"></div>
+</dialog>
+<dialog id="viewer" aria-label="作品">
+  <div class="bar">
+    <button data-close aria-label="返回后院" title="返回后院"><i data-lucide="arrow-left"></i></button>
+    <div id="tabs"></div>
+    <button id="info" title="为什么做这个" aria-label="为什么做这个" aria-expanded="false"><i data-lucide="info"></i></button>
+    <a id="external" title="新窗口打开" aria-label="新窗口打开" target="_blank" rel="noopener"><i data-lucide="arrow-up-right"></i></a>
+  </div>
+  <aside hidden></aside>
+  <div id="stage"></div>
+</dialog>
+<output role="status" hidden></output>
 </body>
 </html>

@@ -1,0 +1,166 @@
+// Movement and ranges use tile units, independent of perspective and pixel density.
+const crop=12
+export const plants=[
+ {name:'南瓜屋',effect:'防御 · 320 生命',role:'shield',cost:25,hp:320},
+ {name:'奶蛋',effect:`每 6 秒产 ${crop} 月光`,role:'moon',cost:40,power:1,delay:2.4,hp:45,speed:4.5,burst:3},
+ {name:'奶蛙',effect:'三连发 · 范围溅射',role:'layers',cost:55,power:5,delay:1.45,hp:55,speed:4.8,burst:3},
+ {name:'风铃',effect:'减速 45% · 持续 2 秒',role:'snowflake',cost:30,power:5,delay:1.25,hp:55,speed:4},
+ {name:'鸢尾',effect:'整行穿透',role:'move-right',cost:45,power:10,delay:1.17,hp:50,speed:5},
+ {name:'仙人掌',effect:'单体速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6}
+]
+export const unlockWave=3
+// The stronger attacker supplies the projectile, while both parents supply traits.
+function traits(a,b){
+ const has=k=>a===k||b===k
+ const shot=[2,5,4,3,1].find(has)
+ const type=plants[shot]
+ const duo=b!=null
+ const max=plants[a].hp+(duo?plants[b].hp:0)
+ const twin=a===b
+ const combatPair=duo&&!twin&&!has(0)&&!has(1)
+ return {max,production:has(1)?crop*(twin?2:1):0,shot,slow:has(3)?(twin?3:2):0,pierce:has(4),splash:has(2),
+  volley:twin&&a===2?5:type?.burst||1,
+  power:type?type.power*(twin&&a!==2&&a!==5?2:combatPair?1.3:1):0,
+  delay:type?type.delay*(twin&&a===5 ? .5 : has(5)&&shot!==5 ? .72 : 1):0}
+}
+export function canGraft(unit,wave){
+ return wave>=unlockWave&&unit.graft==null
+}
+const bugs=[
+ {hp:66,speed:.076,damage:15},
+ {hp:40,speed:.118,damage:13},
+ {hp:210,speed:.057,damage:24}
+]
+// [seconds from start of wave, lane, species]
+const opening=[
+ [[0,1,0],[6,3,0],[12,0,0],[19,2,0],[23,1,1]],
+ [[0,0,0],[1.5,2,0],[4,3,1],[6,1,0],[8,2,1],[10,3,0],[12,0,1],[14,1,0]],
+ [[0,2,2],[2,0,1],[4,1,0],[5,3,0],[7,2,0],[9,0,0],[11,3,1],[13,1,2],[15,3,0]]
+]
+// Keep only one schedule in memory, even on a long run.
+function invasion(number){
+ if(number<opening.length)return opening[number]
+ const elite=(number+1)%5===0
+ const count=Math.min(28,10+Math.floor(number*.9))+(elite?3:0)
+ const interval=Math.max(.52,1.13-.026*number)
+ const start=Math.floor(Math.random()*4)
+ return Array.from({length:count},(_,i)=>{
+  const lane=(start+i*3+Math.floor(i/4)*number)%4
+  const kind=elite&&i%3===0?2:Math.random()<.24?2:Math.random()<.44?1:0
+  return [i*interval,lane,kind]
+ })
+}
+export function round(cols,events={}){
+ const s={cols,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
+ let clock=-5,index=0,id=0,wave=invasion(0)
+ function plant(x,y,kind){
+  const type=plants[kind]
+  if(!type||s.end||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=cols||y<0||y>=4||s.mana<type.cost)return false
+  const base=s.units.find(u=>u.x===x&&u.y===y)
+  if(base){
+   if(!canGraft(base,s.wave+1))return false
+   const stats=traits(base.kind,kind)
+   base.graft=kind
+   base.hp+=stats.max-base.max
+   Object.assign(base,stats,{next:0,burst:0})
+  }else{
+   // Planting under a visitor brings it into contact, including the rear half of the tile.
+   for(const b of s.bugs){
+    if(b.y===y&&Math.round(b.x)===x)b.x=Math.max(b.x,x+.45)
+   }
+   const stats=traits(kind)
+   s.units.push({id:id++,kind,x,y,...stats,hp:stats.max,next:0,burst:0,kick:0,harvest:0})
+  }
+  s.mana=Math.max(0,s.mana-type.cost)
+  return true
+ }
+ function freeze(){
+  if(s.cool>0)return false
+  s.cool=19;s.cold=3.2
+  return true
+ }
+ function tick(dt){
+  if(s.end)return
+  s.time+=dt;clock+=dt
+  s.cold=Math.max(0,s.cold-dt);s.cool=Math.max(0,s.cool-dt)
+  s.mana=Math.min(180,s.mana+dt)
+  if(Math.abs(s.mana-Math.round(s.mana))<1e-8)s.mana=Math.round(s.mana)
+  while(index<wave.length&&clock>=wave[index][0]){
+   const [,y,kind]=wave[index++],type=bugs[kind]
+   const level=Math.max(0,s.wave-2)
+   // Narrow boards have two fewer columns to build damage in.
+   const growth=cols===5 ? .054 : .105
+   const hp=Math.round(type.hp*(1+growth*level)*((s.wave+1)%5===0&&kind===2?1.24:1))
+   events.bugCall?.(kind)
+   s.bugs.push({id:id++,x:cols-.55,y,kind,hp,max:hp,slow:0,flash:0})
+  }
+  const upcoming=wave[index]
+  s.incoming=upcoming&&upcoming[0]-clock<=5?{lane:upcoming[1],seconds:Math.max(1,Math.ceil(upcoming[0]-clock-1e-8))}:null
+  for(const u of s.units){
+   if(u.production){
+    u.harvest+=dt
+    if(u.harvest>=6-1e-8){
+     u.harvest-=6
+     u.collected=(u.collected||0)+1
+     u.gain=Math.min(u.production,180-Math.floor(s.mana))
+     s.mana=Math.min(180,s.mana+u.production)
+    }
+   }
+   if(!u.power)continue
+   u.kick=Math.max(0,u.kick-dt)
+   u.next-=dt
+   if(u.next>0)continue
+   const enemy=s.bugs.find(b=>b.y===u.y&&b.x>=u.x-.12)
+   if(!enemy&&!u.burst)continue
+   const count=u.volley
+   const part=u.burst
+   u.burst=(part+1)%count
+   u.next=u.burst ? .135 : u.delay-(count-1)*.135
+   u.kick=.12
+   s.shots.push({id:id++,x:u.x+.2,y:u.y,origin:u.x,kind:u.shot,part,count,age:0,
+    slow:u.slow,pierce:u.pierce,splash:u.splash,power:u.power,
+    range:Math.max(.6,(enemy?.x??cols)-u.x),struck:new Set()})
+  }
+  for(const p of s.shots){
+   const type=plants[p.kind],from=p.x
+   p.age+=dt;p.x+=dt*type.speed
+   // A piercing nib may touch the same target over several frames.
+   for(const target of s.bugs){
+    if(target.hp<=0||target.y!==p.y||p.struck.has(target.id)||target.x<from-.32||target.x>p.x+.26)continue
+    for(const b of s.bugs){
+     if(b!==target&&(!p.splash||b.y!==p.y||Math.abs(b.x-target.x)>1.32))continue
+     if(b.hp<=0||p.struck.has(b.id))continue
+     p.struck.add(b.id)
+     b.hp-=p.power;b.flash=.12;b.hitKind=p.kind;b.hitId=p.id
+     events.hit?.(p.kind,b.kind,b.hp<=0)
+     if(p.slow){
+      b.slow=Math.max(b.slow,p.slow)
+      if(p.slow===3)b.deepSlow=3
+     }
+    }
+    if(!p.pierce){p.hit=true;break}
+   }
+  }
+  s.shots=s.shots.filter(p=>!p.hit&&p.x<cols)
+  for(const b of s.bugs){
+   if(b.hp<=0){s.kills++;s.mana=Math.min(180,s.mana+2);continue}
+   b.flash-=dt;b.slow-=dt
+   if(b.deepSlow>0)b.deepSlow-=dt
+   if(s.cold>0)continue
+   const block=s.units.find(u=>u.y===b.y&&b.x>=u.x-.1&&b.x-u.x<=.56)
+   if(block)block.hp-=bugs[b.kind].damage*dt
+   else b.x-=bugs[b.kind].speed*(cols-1)*dt*(b.deepSlow>0 ? .4 : b.slow>0 ? .55 : 1)
+   if(b.x<-.4){b.passed=true;s.lives=Math.max(0,s.lives-1)}
+  }
+  s.bugs=s.bugs.filter(b=>b.hp>0&&!b.passed)
+  s.units=s.units.filter(u=>u.hp>0)
+  if(s.lives<=0)s.end='lost'
+  else if(index===wave.length&&!s.bugs.length){
+   s.wave++;wave=invasion(s.wave);clock=-4;index=0;s.shots=[]
+   s.mana=Math.min(180,s.mana+18)
+   if(s.wave%5===0)s.lives=Math.min(3,s.lives+1)
+  }
+ }
+ tick(0)
+ return {s,tick,plant,freeze}
+}

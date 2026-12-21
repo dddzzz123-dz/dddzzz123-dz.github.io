@@ -1,0 +1,25 @@
+扑克牌音效素材来源 / Card SFX sources
+=====================================
+
+Pack:   Kenney Casino Audio (1.1)
+Author: Kenney Vleugels (Kenney.nl)
+License: Creative Commons Zero (CC0)
+         https://creativecommons.org/publicdomain/zero/1.0/
+Page:   https://kenney.nl/assets/casino-audio
+Zip:    https://kenney.nl/media/pages/assets/casino-audio/2472606a04-1721639069/kenney_casino-audio.zip
+
+Credit (Kenney or www.kenney.nl) is appreciated but not required.
+
+Processing (this folder):
+- Extracted card-related clips (and optional chip clips)
+- Trimmed leading/trailing silence (sox)
+- Peak-normalized to -1 dBFS (sox norm)
+- Converted to MP3 (ffmpeg / libmp3lame)
+
+Suggested in-game mapping for 奶蛙爱打牌:
+- 发牌-card-slide-*.mp3  → deal / draw
+- 出牌-card-place-*.mp3  → play / drop card
+- 洗牌-card-shuffle.mp3  → shuffle
+- 扇牌-card-fan-*.mp3    → fan hand / sort
+- 推牌-card-shove-*.mp3  → shove / push pile
+- 开包 / 取牌            → optional package UI SFX

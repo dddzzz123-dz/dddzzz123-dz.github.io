@@ -1,0 +1,119 @@
+import {projects} from '../plots/projects.js'
+import {arrange,capacity} from '../plots/layout.js'
+import {render,ready} from './view.js?v=room'
+import {flower} from './flora.js?v=jade'
+import {$,icons,openWork,notice} from '../plots/works.js'
+import {flit} from './motion.js?v=feedback'
+import {chime,unlockEffects} from './effects.js?v=feedback'
+import {start} from './watch.js?v=jade'
+import {beginMusic,endMusic} from './music.js?v=twins'
+import {flourish} from './flourish.js'
+import './weather.js?v=2'
+
+const main=$('main')
+const labels={2:'奶蛙爱打牌',3:'选课网站',4:'复习网站'}
+for(const p of projects)if(labels[p.kind]){
+ const old=p.title
+ p.title=labels[p.kind]
+ for(const item of p.items||[])if(item.title===old)item.title=p.title
+}
+const beds=arrange(projects,{})
+const pages=Math.ceil(Math.max(...beds.keys(),1)/capacity)
+let page=0,game=null
+function draw(){
+ const cells=render()
+ const content=document.createDocumentFragment()
+ cells.forEach(({u,v,w,h,corners,x,y},i)=>{
+  const slot=page*capacity+i+1,p=beds.get(slot)
+  if(!p)return
+  const tile=document.createElement('div')
+  tile.className='tile occupied'
+  tile.style.clipPath='polygon('+corners.map(([x,y])=>x+'px '+y+'px').join(',')+')'
+  const b=document.createElement('button')
+  b.className='spec';b.dataset.at=slot;b.ariaLabel=p.title
+  b.innerHTML=flower(p.kind)
+  const previous=cells.findIndex(cell=>cell.x===x&&cell.y===y-1)
+  const neighbor=previous>=0&&beds.get(page*capacity+previous+1)
+  const space=neighbor?Math.min(w,v-cells[previous].v):Math.min(w*1.07,h*(y===0?1.64:1.44))
+  const size=Math.min(Math.max(20,space),innerWidth<700?115:250)
+  Object.assign(b.style,{width:size+'px',left:u+'px',top:v+'px',zIndex:Math.round(v)})
+  b.style.setProperty('--speed',3+i%6*.4+'s')
+  const tag=document.createElement('span')
+  tag.textContent=p.title
+  tag.style.left=Math.max(61-u,Math.min(0,innerWidth-61-u))+size/2+'px'
+  b.append(tag)
+  const source=p.items&&projects.find(work=>work.items===p.items)
+  b.onclick=tile.onclick=()=>openWork(source||p)
+  function preview(){
+   flourish(main,b,p.kind%6,u,v,size)
+   flit(u,v-size*.54,p.kind??i);chime(i)
+  }
+  b.onfocus=()=>{if(b.matches(':focus-visible'))preview()}
+  b.onpointerenter=tile.onpointerenter=e=>{
+   if(e.pointerType==='touch'||e.relatedTarget===b||e.relatedTarget===tile)return
+   tile.classList.add('lit');b.classList.add('pointed')
+   preview()
+  }
+  b.onpointerleave=tile.onpointerleave=e=>{
+   if(e.relatedTarget===b||e.relatedTarget===tile)return
+   tile.classList.remove('lit');b.classList.remove('pointed')
+  }
+  content.append(tile,b)
+ })
+ main.replaceChildren(content)
+ $('#pages').hidden=pages===1
+ $('#pages span').textContent=(page+1)+' / '+pages
+}
+$('#next').onclick=()=>{page=(page+1)%pages;draw()}
+$('#prev').onclick=()=>{page=(page+pages-1)%pages;draw()}
+const arrival=$('#arrival'),letter=$('#letter'),seal=$('#seal')
+// A refresh opens the sealed letter again, even if the previous page was in battle.
+if(history.state?.defending)history.replaceState(null,'')
+let countdown,timer
+function garden(){
+ clearTimeout(countdown)
+ arrival.hidden=true;game=null;endMusic()
+ $('footer').hidden=false;draw()
+}
+function play(){
+ if(game)return
+ clearTimeout(countdown)
+ arrival.hidden=true;$('#pages').hidden=true
+ game=start(()=>{
+  garden()
+  if(history.state?.defending)history.back()
+  $('#play').focus({preventScroll:true})
+ })
+}
+function enter(){
+ unlockEffects();beginMusic()
+ history.pushState({defending:true},'')
+}
+seal.onclick=()=>{
+ enter()
+ seal.hidden=true;letter.hidden=false;letter.focus({preventScroll:true})
+ countdown=setTimeout(play,5200)
+}
+letter.onclick=play
+$('#skip').onclick=()=>{
+ unlockEffects();garden()
+ if(history.state?.defending)history.back()
+}
+$('#play').onclick=()=>{enter();play()}
+window.addEventListener('popstate',()=>{
+ if(game)game.exit()
+ else if(!arrival.hidden)garden()
+ else if(history.state?.defending)play()
+})
+document.addEventListener('keydown',e=>{
+ if(!arrival.hidden&&e.key==='Escape')$('#skip').click()
+})
+function layout(){
+ if(!arrival.hidden)render()
+ else if(game)game.resize()
+ else draw()
+}
+window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(layout,80)})
+icons();layout()
+ready.then(layout).catch(()=>notice('背景加载失败，请刷新页面'))
+

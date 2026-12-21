@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 340 212" fill="none" stroke="#48261e" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <path id="seed" d="M8 23 9 2M8 14Q0 14 1 6Q9 7 8 14M9 17Q16 16 17 9Q10 9 9 17M5 22l7-1"/>
+  <path id="eye" d="M0 11Q8 0 18 11Q10 22 0 11ZM9 9l-.5 4M6 20l5-1"/>
+  <path id="hook" d="M2 6 15 2 8 15Q4 22 12 22Q18 20 13 15M2 12l12-3"/>
+  <path id="star" d="M9 1Q9 10 1 12Q8 12 8 22Q10 12 17 11Q10 10 9 1Z"/>
+  <path id="tower" d="M0 19 8 3l8 16-14 1M8 13v10M3 3 0 1m13 3 3-3"/>
+  <path id="moon" d="M12 1Q-7 10 9 21L17 16Q5 17 12 1ZM15 8h.2"/>
+  <path id="tide" d="M1 7q4 6 8-2 6 6 8-2M2 14l6-3 1 11 7-7"/>
+  <path id="horn" d="M2 1Q0 13 9 12Q17 11 16 1M9 6 8 22M3 19l10-2"/>
+  <path id="wing" d="M3 21 6 2 18 6 5 11M6 11l9 3-11 4"/>
+  <path id="key" d="M9 1 2 8l6 5 7-6ZM8 13v10m-4-6 9-1"/>
+  <path id="dots" stroke-width="3.6" d="M2 8h.1M2 16h.1"/>
+ </defs>
+ <g stroke="#952f20" transform="translate(170 30)">
+  <path d="M-64 0h-60m188 0h60M-57 0l5-4 5 4-5 4zm104 0l5-4 5 4-5 4z" stroke-width="1.2"/>
+  <path d="M-32 0Q0-31 32 0Q0 30-32 0ZM-10-18l-3-6M0-20v-9M10-18l4-6M-8 18l8 8 8-8"/>
+  <path fill="#952f20" d="M2-10A10 10 0 1 0 10 4Q-3 4 2-10Z"/>
+ </g>
+ <g transform="translate(13 70) skewX(-6)">
+  <use xlink:href="#moon"/><use xlink:href="#wing" x="23"/><use xlink:href="#tide" x="46"/>
+  <use xlink:href="#dots" x="73"/><use xlink:href="#seed" x="92"/><use xlink:href="#key" x="117"/>
+  <use xlink:href="#horn" x="142"/><use xlink:href="#eye" x="168"/><use xlink:href="#star" x="204" stroke="#952f20"/>
+  <use xlink:href="#tower" x="239"/><use xlink:href="#hook" x="263"/><use xlink:href="#tide" x="288"/>
+ </g>
+ <g transform="translate(27 111) rotate(-1) skewX(-4)">
+  <use xlink:href="#horn"/><use xlink:href="#key" x="24"/><use xlink:href="#hook" x="48"/>
+  <use xlink:href="#moon" x="82"/><use xlink:href="#tide" x="105"/><use xlink:href="#eye" x="130"/>
+  <use xlink:href="#dots" x="160"/><use xlink:href="#wing" x="179"/><use xlink:href="#wing" x="201"/>
+  <use xlink:href="#seed" x="234" stroke="#952f20"/><use xlink:href="#star" x="261"/>
+ </g>
+ <g transform="translate(57 150) skewX(-8)">
+  <use xlink:href="#eye"/><use xlink:href="#hook" x="26"/><use xlink:href="#tower" x="50"/>
+  <use xlink:href="#dots" x="79"/><use xlink:href="#seed" x="99"/><use xlink:href="#horn" x="125"/>
+  <use xlink:href="#tide" x="149"/><use xlink:href="#moon" x="184"/><use xlink:href="#key" x="209"/>
+ </g>
+ <path stroke="#952f20" stroke-width="1.5" d="M120 199h37l6-5 7 5-7 5-6-5m63 0h-37l-6-5-7 5 7 5 6-5"/>
+</svg>

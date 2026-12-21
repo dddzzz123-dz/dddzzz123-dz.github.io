@@ -19,13 +19,12 @@ jobs:
       - name: Prepare Pages artifact
         run: |
           rm -rf .pages
-          mkdir -p .pages/assets/previews .pages/data
-          cp site/index.html .pages/index.html
-          cp site/assets/github.css .pages/assets/github.css
-          cp site/assets/github.js .pages/assets/github.js
-          cp site/assets/favicon.svg .pages/assets/favicon.svg
-          cp site/assets/previews/*.png .pages/assets/previews/
-          cp site/data/repos.js .pages/data/repos.js
+          mkdir -p .pages/assets
+          cp index.html garden.css .nojekyll .pages/
+          cp assets/lucide.min.js assets/LICENSE .pages/assets/
+          cp -R night plots game .pages/
+          test -f .pages/night/main.js
+          test -f .pages/game/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
