@@ -1,14 +1,15 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=capacity'
+import {round,plants,canGraft,unlockWave} from './round.js?v=visitors'
+import {monster,sizes} from './monsters.js'
 import {beginMusic,pauseLoop} from './music.js?v=twins'
 import {projectile,flight,impact} from './volley.js?v=twins'
 import {flower,hybridName} from './flora.js?v=jade'
-import {render} from './view.js?v=seven'
+import {render,redrawYard} from './view.js?v=restore'
 import {flit} from './motion.js?v=feedback'
 import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=rematch'
 import {$,icons} from '../plots/works.js'
 
-import {shareRun} from './share.js?v=poster'
-import {reviveReel} from './reel.js?v=takehome'
+import {shareRun} from './share.js?v=visitors'
+import {reviveReel} from './reel.js?v=cinema'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -138,13 +139,13 @@ export function start(back){
   let el=actors.get(id)
   if(!el){
    el=document.createElement('div');el.className=role+' kind'+kind
-   if(role==='bug')el.innerHTML='<i></i>'
+   if(role==='bug')el.append(monster(kind,entity.variant))
    if(role==='shot')el.innerHTML=projectile(entity)
    actors.set(id,el);main.append(el)
   }
   const size=Math.min(w*1.04,row.h*1.12)
   const shot=role==='shot',bug=role==='bug'
-  const width=shot?Math.max(16,Math.min(37,size*.32)):bug?size*[.85,.69,1.12][kind]:size
+  const width=shot?Math.max(16,Math.min(37,size*.32)):bug?size*sizes[kind]:size
   el.style.width=width+'px'
   const launch=shot?Math.max(0,1-entity.age*6):0
   const offset=shot?launch*([.3,.21,.43,.42,.32,.42][kind]*size-.2*w):0
@@ -185,6 +186,7 @@ export function start(back){
    el.classList.toggle('biting',!!blocker)
    el.onclick=blocker?blocker.onclick:null
    el.classList.toggle('chilled',s.cold>0||entity.slow>0)
+   el.classList.toggle('frozen',s.cold>0)
    el.classList.toggle('flash',entity.flash>0)
   }
  }
@@ -218,7 +220,7 @@ export function start(back){
   pauseLoop()
   updateHUD()
   score.classList.toggle('lost',!!s.end)
-  $('#resultTitle').textContent=s.end?'YOU LOSE':'已暂停'
+  $('#resultTitle').textContent=s.end?'LOSE':'已暂停'
   $('#resultStats').textContent='第 '+(s.wave+1)+' 波 · 击退 '+s.kills+' 只 · 最高 '+best+' 波'
   $('#resume').hidden=!!s.end
   $('#revive').hidden=!s.end||s.revived
@@ -227,7 +229,9 @@ export function start(back){
  }
  function resume(){
   unlockEffects();beginMusic()
-  score.close();paused=false;last=0;hud=0;raf=requestAnimationFrame(frame)
+  score.close()
+  redrawYard()
+  paused=false;last=0;hud=0;raf=requestAnimationFrame(frame)
   if(document.hidden)stop()
  }
  function restart(){

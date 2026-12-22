@@ -66,6 +66,7 @@ function invasion(number,seed){
 export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
  const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
  let clock=-5,index=0,id=0,wave=invasion(0,seed)
+ const appearances=[0,0]
  s.manaCap=manaLimit(1)
  function addMana(amount){
   s.mana=Math.min(s.manaCap,s.mana+amount)
@@ -124,7 +125,10 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    const level=Math.max(0,s.wave-2)
    const hp=Math.round(type.hp*(1+.13*level)*((s.wave+1)%5===0&&kind===2?1.24:1))
    events.bugCall?.(kind)
-   s.bugs.push({id:id++,x:cols-.55,y,kind,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.055)})
+   // Visual rotation must not consume gameplay RNG or depend on projectile IDs.
+   const variant=kind===2 ? Number((s.wave+1)%5===0)
+    : s.wave>=2+kind ? ++appearances[kind]%2 : 0
+   s.bugs.push({id:id++,x:cols-.55,y,kind,variant,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.055)})
   }
   const upcoming=wave[index]
   s.incoming=upcoming&&upcoming[0]-clock<=5?{lane:upcoming[1],seconds:Math.max(1,Math.ceil(upcoming[0]-clock-1e-8))}:null

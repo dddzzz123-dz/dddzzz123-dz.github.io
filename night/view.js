@@ -5,7 +5,7 @@ garden.src='sky.png'
 export const ready=garden.decode()
 const canvas=document.getElementById('yard')
 const c=canvas.getContext('2d')
-let cells=[],W,H,scale,sky
+let cells=[],W,H,scale,sky,compactBattle
 const phone=()=>innerHeight>innerWidth*1.12
 
 // Rearrange the view, not the addresses used by saved gardens.
@@ -26,8 +26,11 @@ function quad(corners,color,stroke){
  c.fillStyle=color;c.fill()
  if(stroke){c.strokeStyle=stroke;c.lineWidth=1.3;c.stroke()}
 }
-function scene(compactBattle){
- if(!garden.naturalWidth)return
+// The static yard has no animation loop to repaint a discarded canvas.
+canvas.addEventListener('contextrestored',redrawYard)
+export function redrawYard(){
+ if(!cells.length||!garden.naturalWidth)return
+ c.setTransform(scale,0,0,scale,0,0)
  const iw=garden.naturalWidth,ih=garden.naturalHeight
  // The sky is framed independently so wide screens keep a round moon.
  const cut=ih*.355
@@ -42,9 +45,9 @@ function scene(compactBattle){
 }
 export function render(battleCols=0){
  W=innerWidth;H=innerHeight;scale=Math.min(2,devicePixelRatio)
- canvas.width=W*scale;canvas.height=H*scale;c.scale(scale,scale)
+ canvas.width=W*scale;canvas.height=H*scale
  const portrait=phone(),cols=battleCols||(portrait?4:7),rows=battleCols?4:portrait?7:4
- const compactBattle=battleCols>0&&(portrait||W<650)
+ compactBattle=battleCols>0&&(portrait||W<650)
  const cam=new PerspectiveCamera(34,W/H,.1,200)
  const d=rows*(portrait?3.45:2.25)
  cam.position.set(0,.75*d,.66*d)
@@ -73,7 +76,7 @@ export function render(battleCols=0){
   const w=pt(x+1,y+.63)[0]-pt(x,y+.63)[0],h=corners[2][1]-corners[0][1]
   return {u,v,w,h,corners,shade:(x+y)%2,x,y}
  })
- scene(compactBattle)
+ redrawYard()
  return cells
 }
 

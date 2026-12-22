@@ -1,11 +1,11 @@
 import {projects} from '../plots/projects.js'
 import {arrange,capacity} from '../plots/layout.js'
-import {render,ready} from './view.js?v=seven'
+import {render,ready} from './view.js?v=restore'
 import {flower} from './flora.js?v=jade'
 import {$,icons,openWork} from '../plots/works.js'
 import {flit} from './motion.js?v=feedback'
 import {chime,unlockEffects} from './effects.js?v=rematch'
-import {start} from './watch.js?v=takehome'
+import {start} from './watch.js?v=cinema'
 import {beginMusic,endMusic} from './music.js?v=twins'
 import {flourish} from './flourish.js'
 import './weather.js?v=2'
@@ -116,7 +116,7 @@ function layout(){
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(layout,80)})
 icons()
 // Only reveal controls once their art, event handlers and first frame are ready.
-const art=['east.png','bloom.png','dealer.png','clockwork.png'].map(src=>{
+const art=['east.png','bloom.png','dealer.png','monsters/A1.png','monsters/B1.png','monsters/C1.png'].map(src=>{
  const img=new Image()
  img.src=src
  return img.decode()

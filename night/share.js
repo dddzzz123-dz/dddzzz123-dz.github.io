@@ -25,7 +25,7 @@ function sceneLayers(){
   const src=style.backgroundImage.match(/^url\(["']?(.+?)["']?\)$/)?.[1]
   if(!images.has(src))images.set(src,image(src))
   const [sx,sy]=style.backgroundSize.split(' ').map(n=>parseFloat(n)/100||1)
-  return {img:images.get(src),box:actor.getBoundingClientRect(),sx,sy:sy||1,
+  return {img:images.get(src),box:actor.getBoundingClientRect(),flying:actor.matches('.bug.kind1'),sx,sy:sy||1,
    x:parseFloat(style.backgroundPositionX)/100,y:parseFloat(style.backgroundPositionY)/100}
  })
 }
@@ -42,11 +42,11 @@ async function makePoster(wave,kills){
  const [code]=await Promise.all([image('play.svg'),...layers.map(l=>l.img)])
  ctx.save()
  ctx.scale(scale,scale)
- for(const {img,box,sx,sy,x,y} of layers){
+ for(const {img,box,sx,sy,x,y,flying} of layers){
   const art=await img
   const w=art.naturalWidth/sx,h=art.naturalHeight/sy
   ctx.beginPath()
-  ctx.ellipse(box.left+box.width*.5,box.bottom-box.height*.08,box.width*.4,box.height*.07,0,0,Math.PI*2)
+  ctx.ellipse(box.left+box.width*.5,box.bottom+box.height*(flying ? .34 : -.08),box.width*(flying ? .34 : .4),box.height*.07,0,0,Math.PI*2)
   ctx.fillStyle='#041a2580'
   ctx.fill()
   ctx.drawImage(art,(art.naturalWidth-w)*x,(art.naturalHeight-h)*y,w,h,box.x,box.y,box.width,box.height)
