@@ -5,8 +5,7 @@ import {flower} from './flora.js?v=jade'
 import {$,icons,openWork} from '../plots/works.js'
 import {flit} from './motion.js?v=feedback'
 import {chime,unlockEffects} from './effects.js?v=rematch'
-import {start} from './watch.js?v=spade'
-import {target} from './challenge.js?v=rematch'
+import {start} from './watch.js?v=poster'
 import {beginMusic,endMusic} from './music.js?v=twins'
 import {flourish} from './flourish.js'
 import './weather.js?v=2'
@@ -70,10 +69,6 @@ $('#prev').onclick=()=>{page=(page+pages-1)%pages;draw()}
 const arrival=$('#arrival'),letter=$('#letter'),seal=$('#seal')
 // A refresh opens the sealed letter again, even if the previous page was in battle.
 if(history.state?.defending)history.replaceState(null,'')
-if(target){
- $('#invite').textContent='好友挑战 · 第 '+target.wave+' 波 / '+target.kills+' 只'
- $('#invite').hidden=false
-}
 let countdown,timer
 function garden(){
  clearTimeout(countdown)

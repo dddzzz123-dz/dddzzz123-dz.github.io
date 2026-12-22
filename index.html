@@ -15,7 +15,7 @@
  #boot a{color:inherit;font:16px sans-serif}
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=spade">
+<link rel="stylesheet" href="moon.css?v=poster">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
 <link rel="preload" href="bloom.png" as="image">
@@ -29,7 +29,7 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- import('./main.js?v=spade').then(m=>m.prepared).then(()=>{
+ import('./main.js?v=poster').then(m=>m.prepared).then(()=>{
   clearTimeout(timer)
   document.documentElement.classList.remove('waiting')
  }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
@@ -43,7 +43,6 @@
 <canvas id="clouds" aria-hidden="true"></canvas>
 <main aria-label="作品"></main>
 <section id="arrival" aria-label="来自后院的信">
- <div id="invite" hidden></div>
  <div id="visitors" aria-hidden="true"><i></i><i></i><i></i></div>
  <button id="seal" aria-label="拆开来信，进入守院挑战"><img src="letter.png" alt=""></button>
  <button id="letter" hidden aria-label="月眼密信，进入守院挑战">
@@ -94,7 +93,6 @@
 <dialog id="score" aria-labelledby="resultTitle">
  <h2 id="resultTitle"></h2>
  <p id="resultStats"></p>
- <p id="resultTarget" hidden></p>
  <div class="playActions">
   <button id="resume" class="wood">继续</button>
   <button id="revive" class="wood" title="本局复活一次"><i data-lucide="heart-pulse"></i>复活 ×1</button>
@@ -102,11 +100,23 @@
  </div>
  <div class="socialActions">
   <button id="leave" title="回花园" aria-label="回花园"><i data-lucide="house"></i></button>
-  <button id="share" title="分享战绩和挑战链接"><i data-lucide="share-2"></i>挑战好友</button>
+  <button id="share" title="分享战绩"><i data-lucide="share-2"></i>分享战绩</button>
   <a href="https://github.com/dddzzz123-dz" target="_blank" rel="noopener" title="GitHub · dddzzz123-dz" aria-label="访问作者 GitHub"><i data-lucide="github"></i></a>
  </div>
+</dialog>
+<dialog id="sharePanel" aria-labelledby="shareTitle">
+ <div class="shareBar">
+  <strong id="shareTitle">分享战绩</strong>
+  <button id="closeShare" aria-label="返回" title="返回"><i data-lucide="x"></i></button>
+ </div>
+ <img id="poster" alt="" hidden>
  <span id="shareStatus" role="status"></span>
- <input id="manualLink" readonly hidden aria-label="挑战链接">
+ <input id="manualLink" readonly hidden aria-label="战绩与网址">
+ <div class="shareTools">
+  <button id="sendPoster" hidden><i data-lucide="share-2"></i>分享</button>
+  <a id="savePoster" hidden><i data-lucide="download"></i>存图</a>
+  <button id="copyScore"><i data-lucide="copy"></i>复制战绩</button>
+ </div>
 </dialog>
 <dialog id="list" aria-labelledby="listTitle">
   <div class="bar"><h2 id="listTitle">全部作品</h2><button data-close aria-label="关闭"><i data-lucide="x"></i></button></div>

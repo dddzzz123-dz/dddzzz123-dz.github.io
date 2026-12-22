@@ -7,7 +7,7 @@ import {flit} from './motion.js?v=feedback'
 import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=rematch'
 import {$,icons} from '../plots/works.js'
 
-import {target,shareRun} from './challenge.js?v=rematch'
+import {shareRun} from './share.js?v=poster'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -215,13 +215,6 @@ export function start(back){
   score.classList.toggle('lost',!!s.end)
   $('#resultTitle').textContent=s.end?'YOU LOSE':'已暂停'
   $('#resultStats').textContent='第 '+(s.wave+1)+' 波 · 击退 '+s.kills+' 只 · 最高 '+best+' 波'
-  $('#resultTarget').hidden=!target
-  if(target){
-   const ahead=s.wave+1>target.wave||s.wave+1===target.wave&&s.kills>target.kills
-   $('#resultTarget').textContent=(ahead?'已超越':'好友战绩')+' · 第 '+target.wave+' 波 / '+target.kills+' 只'
-  }
-  $('#shareStatus').textContent=''
-  $('#manualLink').hidden=true
   $('#resume').hidden=!!s.end
   $('#revive').hidden=!s.end||s.revived
   $('#again').textContent=s.end?'再来一局':'重新开始'
@@ -234,7 +227,7 @@ export function start(back){
  }
  function restart(){
   unlocked=false;digging=false;message.hidden=true
-  model=round(cols,{hit,bugCall},target?.seed);s=model.s;selected=5;resize();resume()
+  model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
  }
  function visibility(){if(document.hidden&&!paused)stop()}
  function key(e){
@@ -248,11 +241,12 @@ export function start(back){
   if(!model.revive())return
   paint();updateHUD();resume();chime(1,true)
  }
- $('#share').onclick=()=>shareRun(s,$('#shareStatus'),$('#manualLink'))
+ $('#share').onclick=()=>shareRun(s)
  $('#resume').onclick=resume;$('#pause').onclick=stop;$('#again').onclick=restart
  score.oncancel=e=>{e.preventDefault();if(!s.end)resume();else $('#leave').click()}
  function exit(){
   paused=true;cancelAnimationFrame(raf)
+  $('#sharePanel').close()
   score.close();panel.hidden=true;$('footer').hidden=false;main.className='';main.ariaLabel='作品'
   document.removeEventListener('visibilitychange',visibility)
   document.removeEventListener('keydown',key)

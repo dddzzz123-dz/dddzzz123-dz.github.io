@@ -126,10 +126,19 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 #score .socialActions :is(a,button){height:40px;min-width:40px;font-size:15px;color:#ffe4ae}
 #score .socialActions :is(a,button):hover{color:white;background:#ffffff12;border-radius:5px}
 #score svg{width:20px;height:20px}
-#score #resultTarget{margin-top:4px;color:#aeecc7}
+#sharePanel{width:min(490px,94%);max-height:96svh;overflow:auto;background:#21192a;color:#ffedc5;border:2px solid #d9a65e;border-radius:7px;padding:0 12px;text-align:center}
+.shareBar,.shareTools{display:flex;align-items:center;justify-content:space-between}
+.shareBar{padding-left:6px}
+.shareBar button{height:44px;width:40px}
+#sharePanel :is(a,button):focus-visible{outline:2px solid #f8db99;outline-offset:-5px;border-radius:7px}
+#sharePanel button:focus:not(:focus-visible){outline:none}
+#poster{display:block;width:100%;max-height:calc(94svh - 125px);object-fit:contain}
+.shareTools{margin:6px 0;justify-content:space-evenly}
+.shareTools :is(a,button){min-height:42px;padding:0 6px;color:#ffe4ae;font-size:15px}
+#sharePanel :is(a,button):hover{background:#ffffff12}
+#sharePanel svg{width:18px;height:18px}
 #shareStatus:not(:empty){display:block;font-size:14px;margin-top:6px;color:#aeecc7}
 #manualLink{width:100%;padding:6px;margin-top:6px}
-#invite{position:absolute;top:5%;left:50%;translate:-50%;background:#191420ee;color:#ffdf98;border:1px solid #ca965a;border-radius:6px;padding:7px 15px;font-size:15px;white-space:nowrap}
 @media(max-height:400px),(max-width:370px){
  #score{padding:15px 10px 8px}
  #score.lost h2{font-size:36px}

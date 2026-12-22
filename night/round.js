@@ -43,7 +43,7 @@ function invasion(number,seed){
  const elite=(number+1)%5===0
  const count=Math.min(32,11+number)+(elite?4:0)
  const interval=Math.max(.46,1.08-.033*number)
- // Roll each wave separately so shared challenges have identical spawn schedules.
+ // Keep each wave's spawn schedule independent of earlier waves.
  let state=(seed+number)>>>0
  function roll(){
   state=(Math.imul(1664525,state)+1013904223)>>>0
