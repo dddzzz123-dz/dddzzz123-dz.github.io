@@ -9,6 +9,13 @@ export const plants=[
  {name:'仙人掌',effect:'单体速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6}
 ]
 export const unlockWave=3
+function manaLimit(waveNumber){
+ if(waveNumber<3)return 180
+ if(waveNumber<6)return 250
+ if(waveNumber<11)return 350
+ if(waveNumber<16)return 450
+ return 500
+}
 // The stronger attacker supplies the projectile, while both parents supply traits.
 function traits(a,b){
  const has=k=>a===k||b===k
@@ -59,6 +66,10 @@ function invasion(number,seed){
 export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
  const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
  let clock=-5,index=0,id=0,wave=invasion(0,seed)
+ s.manaCap=manaLimit(1)
+ function addMana(amount){
+  s.mana=Math.min(s.manaCap,s.mana+amount)
+ }
  function plant(x,y,kind){
   const type=plants[kind]
   if(!type||s.end||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=cols||y<0||y>=4||s.mana<type.cost)return false
@@ -106,7 +117,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   if(s.end)return
   s.time+=dt;clock+=dt
   s.cold=Math.max(0,s.cold-dt);s.cool=Math.max(0,s.cool-dt)
-  s.mana=Math.min(180,s.mana+dt)
+  addMana(dt)
   if(Math.abs(s.mana-Math.round(s.mana))<1e-8)s.mana=Math.round(s.mana)
   while(index<wave.length&&clock>=wave[index][0]){
    const [,y,kind]=wave[index++],type=bugs[kind]
@@ -123,8 +134,9 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
     if(u.harvest>=6-1e-8){
      u.harvest-=6
      u.collected=(u.collected||0)+1
-     u.gain=Math.min(u.production,180-Math.floor(s.mana))
-     s.mana=Math.min(180,s.mana+u.production)
+     const before=Math.floor(s.mana)
+     addMana(u.production)
+     u.gain=Math.floor(s.mana)-before
     }
    }
    if(!u.power)continue
@@ -164,7 +176,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   }
   s.shots=s.shots.filter(p=>!p.hit&&p.x<cols)
   for(const b of s.bugs){
-   if(b.hp<=0){s.kills++;s.mana=Math.min(180,s.mana+2);continue}
+   if(b.hp<=0){s.kills++;addMana(2);continue}
    b.flash-=dt;b.slow-=dt
    if(b.deepSlow>0)b.deepSlow-=dt
    const block=s.units.find(u=>u.y===b.y&&b.x>=u.x-.1&&b.x-u.x<=.56)
@@ -179,7 +191,8 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   if(s.lives<=0)s.end='lost'
   else if(index===wave.length&&!s.bugs.length){
    s.wave++;wave=invasion(s.wave,seed);clock=-4;index=0;s.shots=[]
-   s.mana=Math.min(180,s.mana+18)
+   s.manaCap=manaLimit(s.wave+1)
+   addMana(18)
    if(s.wave%5===0)s.lives=Math.min(3,s.lives+1)
   }
  }

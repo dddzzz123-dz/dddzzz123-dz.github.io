@@ -313,7 +313,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 #choices .wood>svg{position:absolute;top:-6px;left:-5px;width:24px;height:24px;padding:2px;color:#ffe897;background:#271c29;border:1px solid #daae63;border-radius:50%;z-index:1;pointer-events:none}
 #choices .wood.poor .specimen{filter:saturate(.3);opacity:.7}
 #combatNote,.cue{position:absolute;pointer-events:none;font:bold 14px/1.4 'Microsoft YaHei',sans-serif;border-radius:6px;background:#191420f5;border:1px solid #ddaa65;color:#ffedb2;box-shadow:0 3px 0 #0c0a1a}
-#combatNote{bottom:calc(100% + 12px);left:50%;translate:-50%;white-space:nowrap;padding:6px 11px}
+#combatNote{bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 11px}
 .cue{z-index:32;display:flex;align-items:center;gap:1px;translate:-50% -90%;padding:1px 7px 2px 2px;color:#ffbd85;border-color:#ef955e;font:bold 18px Georgia}
 .cue svg{width:21px;height:23px;animation:incoming .7s ease-in-out infinite alternate}
 @keyframes incoming{to{transform:translateX(-4px)}}

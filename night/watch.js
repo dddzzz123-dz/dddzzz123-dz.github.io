@@ -1,4 +1,4 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=spade'
+import {round,plants,canGraft,unlockWave} from './round.js?v=capacity'
 import {beginMusic,pauseLoop} from './music.js?v=twins'
 import {projectile,flight,impact} from './volley.js?v=twins'
 import {flower,hybridName} from './flora.js?v=jade'
@@ -20,7 +20,7 @@ export function start(back){
  }
  const main=$('main'),panel=$('#combat'),score=$('#score'),choices=$('#choices')
  const cols=7,actors=new Map()
- let model,s,cells,cue,unlocked,digging=false,selected=5,paused=false,raf,last=0
+ let model,s,cells,cue,shownCap,digging=false,selected=5,paused=false,raf,last=0
  panel.hidden=false;$('footer').hidden=true;main.className='battle'
  main.ariaLabel='守住后院'
  choices.replaceChildren()
@@ -54,9 +54,13 @@ export function start(back){
   $('#lives').ariaLabel='剩余生命 '+s.lives
   const number=s.wave+1
   $('#wave').textContent=(number%5===0?'重甲 · ':'')+'第 '+number+' 波'
-  if(!unlocked&&number>=unlockWave){
-   unlocked=true
-   note('已解锁杂交 · 选卡后点已有植物')
+  if(shownCap!==s.manaCap){
+   const label='月光上限 '+s.manaCap
+   $('#mana').title=label
+   if(shownCap){
+    note(number===unlockWave?'选卡后点已有植物杂交 · '+label:label)
+   }
+   shownCap=s.manaCap
   }
   cue.hidden=!s.incoming
   if(s.incoming){
@@ -226,7 +230,7 @@ export function start(back){
   if(document.hidden)stop()
  }
  function restart(){
-  unlocked=false;digging=false;message.hidden=true
+  shownCap=0;digging=false;message.hidden=true
   model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
  }
  function visibility(){if(document.hidden&&!paused)stop()}

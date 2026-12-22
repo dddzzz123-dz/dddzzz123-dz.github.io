@@ -15,7 +15,7 @@
  #boot a{color:inherit;font:16px sans-serif}
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=poster">
+<link rel="stylesheet" href="moon.css?v=capacity">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
 <link rel="preload" href="bloom.png" as="image">
@@ -29,7 +29,7 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- import('./main.js?v=poster').then(m=>m.prepared).then(()=>{
+ import('./main.js?v=capacity').then(m=>m.prepared).then(()=>{
   clearTimeout(timer)
   document.documentElement.classList.remove('waiting')
  }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
