@@ -8,6 +8,7 @@ import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=rematch'
 import {$,icons} from '../plots/works.js'
 
 import {shareRun} from './share.js?v=poster'
+import {reviveReel} from './reel.js?v=takehome'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -230,6 +231,7 @@ export function start(back){
   if(document.hidden)stop()
  }
  function restart(){
+  resetReel()
   shownCap=0;digging=false;message.hidden=true
   model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
  }
@@ -241,14 +243,15 @@ export function start(back){
   else stop()
  }
  $('#freeze').onclick=()=>{if(model.freeze()){chime(1,true);updateHUD();flit(innerWidth/2,innerHeight*.4,3,true)}}
- $('#revive').onclick=()=>{
+ const resetReel=reviveReel(()=>{
   if(!model.revive())return
   paint();updateHUD();resume();chime(1,true)
- }
+ })
  $('#share').onclick=()=>shareRun(s)
  $('#resume').onclick=resume;$('#pause').onclick=stop;$('#again').onclick=restart
  score.oncancel=e=>{e.preventDefault();if(!s.end)resume();else $('#leave').click()}
  function exit(){
+  resetReel()
   paused=true;cancelAnimationFrame(raf)
   $('#sharePanel').close()
   score.close();panel.hidden=true;$('footer').hidden=false;main.className='';main.ariaLabel='作品'

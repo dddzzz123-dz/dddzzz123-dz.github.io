@@ -15,7 +15,7 @@
  #boot a{color:inherit;font:16px sans-serif}
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=capacity">
+<link rel="stylesheet" href="moon.css?v=takehome">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
 <link rel="preload" href="bloom.png" as="image">
@@ -29,7 +29,7 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- import('./main.js?v=capacity').then(m=>m.prepared).then(()=>{
+ import('./main.js?v=takehome').then(m=>m.prepared).then(()=>{
   clearTimeout(timer)
   document.documentElement.classList.remove('waiting')
  }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
@@ -95,13 +95,26 @@
  <p id="resultStats"></p>
  <div class="playActions">
   <button id="resume" class="wood">继续</button>
-  <button id="revive" class="wood" title="本局复活一次"><i data-lucide="heart-pulse"></i>复活 ×1</button>
+  <button id="revive" class="wood" title="本局复活一次"><i data-lucide="heart-pulse"></i><span>看短片复活</span></button>
   <button id="again" class="wood">再来一局</button>
  </div>
  <div class="socialActions">
   <button id="leave" title="回花园" aria-label="回花园"><i data-lucide="house"></i></button>
   <button id="share" title="分享战绩"><i data-lucide="share-2"></i>分享战绩</button>
   <a href="https://github.com/dddzzz123-dz" target="_blank" rel="noopener" title="GitHub · dddzzz123-dz" aria-label="访问作者 GitHub"><i data-lucide="github"></i></a>
+ </div>
+</dialog>
+<dialog id="reel" aria-labelledby="reelName">
+ <div class="reelBar">
+  <a id="reelProject" target="_blank" rel="noopener"><span id="reelName"></span><i data-lucide="arrow-up-right"></i></a>
+  <button id="closeReel" aria-label="返回结算" title="返回结算"><i data-lucide="x"></i></button>
+ </div>
+ <video id="clip" preload="none" playsinline controls disablepictureinpicture controlslist="nodownload nofullscreen noremoteplayback"></video>
+ <div class="reelBar">
+  <output id="reelStatus" role="status"></output>
+  <a id="reelDownload" hidden target="_blank" rel="noopener" title="前往 GitHub 下载 Windows 版奶蛋"><i data-lucide="download"></i>下载奶蛋</a>
+  <button id="retryReel" hidden><i data-lucide="rotate-cw"></i>重试</button>
+  <button id="claimLife" class="wood" hidden><i data-lucide="heart-pulse"></i>复活 ×1</button>
  </div>
 </dialog>
 <dialog id="sharePanel" aria-labelledby="shareTitle">
