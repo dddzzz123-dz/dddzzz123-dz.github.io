@@ -1,12 +1,21 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="waiting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="./night/">
 <title>dddzzz123-dz</title>
+<style>
+ html.waiting{background:#101439}
+ .waiting body>:not(#boot),html:not(.waiting) #boot{display:none!important}
+ #boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;color:#ffda79}
+ #boot i{width:42px;height:42px;border-radius:50%;box-shadow:inset 10px -5px currentColor;animation:moonrise 1.2s ease-in-out infinite alternate}
+ @keyframes moonrise{to{transform:translateY(-6px) rotate(-22deg)}}
+ @media(prefers-reduced-motion:reduce){#boot i{animation:none}}
+ #boot a{color:inherit;font:16px sans-serif}
+</style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=jade">
+<link rel="stylesheet" href="moon.css?v=spade">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
 <link rel="preload" href="bloom.png" as="image">
@@ -16,15 +25,25 @@
 <link rel="preload" href="dealer.png" as="image">
 <link rel="preload" href="clockwork.png" as="image">
 <script defer src="../assets/lucide.min.js"></script>
-<script type="module" src="main.js?v=jade"></script>
+<script type="module">
+ document.getElementById('retry').href=location.href
+ const retry=()=>{document.getElementById('retry').hidden=false}
+ const timer=setTimeout(retry,15000)
+ import('./main.js?v=spade').then(m=>m.prepared).then(()=>{
+  clearTimeout(timer)
+  document.documentElement.classList.remove('waiting')
+ }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
+</script>
 <link rel="preload" href="letter.png" as="image">
 </head>
 <body>
+<div id="boot" role="status" aria-label="加载中"><i></i><a id="retry" href="" hidden>重新加载</a></div>
 <canvas id="yard" aria-hidden="true"></canvas>
 <canvas id="flight" aria-hidden="true"></canvas>
 <canvas id="clouds" aria-hidden="true"></canvas>
 <main aria-label="作品"></main>
 <section id="arrival" aria-label="来自后院的信">
+ <div id="invite" hidden></div>
  <div id="visitors" aria-hidden="true"><i></i><i></i><i></i></div>
  <button id="seal" aria-label="拆开来信，进入守院挑战"><img src="letter.png" alt=""></button>
  <button id="letter" hidden aria-label="月眼密信，进入守院挑战">
@@ -65,13 +84,29 @@
  <button class="wood music-toggle" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
  <button id="backGarden" class="wood" aria-label="回到作品花园" title="回到作品花园"><i data-lucide="arrow-left"></i></button>
  <div id="stats"><span id="lives"></span><span id="wave"></span><button class="wood" id="pause" title="暂停" aria-label="暂停"><i data-lucide="pause"></i></button></div>
- <div id="belt"><output id="combatNote" hidden></output><strong id="mana" title="月光"><i data-lucide="moon"></i><span></span></strong><div id="choices"></div><button class="wood" id="freeze" aria-label="月蚀：冻结全场"><i data-lucide="snowflake"></i><span></span></button></div>
+ <div id="belt"><output id="combatNote" hidden></output><strong id="mana" title="月光"><i data-lucide="moon"></i><span></span></strong><div id="choices"></div>
+  <div id="tools">
+   <button class="wood" id="shovel" title="铲除植物" aria-label="铲除植物" aria-pressed="false"><i data-lucide="shovel"></i></button>
+   <button class="wood" id="freeze" aria-label="月蚀：冻结全场"><i data-lucide="snowflake"></i><span></span></button>
+  </div>
+ </div>
 </section>
-<dialog id="score">
- <h2></h2><p></p>
- <button id="resume" class="wood">继续</button>
- <button id="again" class="wood">再来一局</button>
- <button id="leave" class="wood">回花园</button>
+<dialog id="score" aria-labelledby="resultTitle">
+ <h2 id="resultTitle"></h2>
+ <p id="resultStats"></p>
+ <p id="resultTarget" hidden></p>
+ <div class="playActions">
+  <button id="resume" class="wood">继续</button>
+  <button id="revive" class="wood" title="本局复活一次"><i data-lucide="heart-pulse"></i>复活 ×1</button>
+  <button id="again" class="wood">再来一局</button>
+ </div>
+ <div class="socialActions">
+  <button id="leave" title="回花园" aria-label="回花园"><i data-lucide="house"></i></button>
+  <button id="share" title="分享战绩和挑战链接"><i data-lucide="share-2"></i>挑战好友</button>
+  <a href="https://github.com/dddzzz123-dz" target="_blank" rel="noopener" title="GitHub · dddzzz123-dz" aria-label="访问作者 GitHub"><i data-lucide="github"></i></a>
+ </div>
+ <span id="shareStatus" role="status"></span>
+ <input id="manualLink" readonly hidden aria-label="挑战链接">
 </dialog>
 <dialog id="list" aria-labelledby="listTitle">
   <div class="bar"><h2 id="listTitle">全部作品</h2><button data-close aria-label="关闭"><i data-lucide="x"></i></button></div>

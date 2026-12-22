@@ -26,13 +26,14 @@ function quad(corners,color,stroke){
  c.fillStyle=color;c.fill()
  if(stroke){c.strokeStyle=stroke;c.lineWidth=1.3;c.stroke()}
 }
-function scene(){
+function scene(compactBattle){
  if(!garden.naturalWidth)return
  const iw=garden.naturalWidth,ih=garden.naturalHeight
  // The sky is framed independently so wide screens keep a round moon.
  const cut=ih*.355
- const ratio=Math.min(1,Math.max(.48,W/H*.62))
- const iw2=iw*ratio,offset=0
+ const ratio=Math.min(1,Math.max(compactBattle ? .42 : .48,W/H*.62))
+ // In portrait, crop the house rather than losing two planting columns to it.
+ const iw2=iw*ratio,offset=compactBattle?Math.min(iw*.084,iw-iw2):0
  c.drawImage(garden,offset,0,iw2,cut,0,0,W,sky+1)
  c.drawImage(garden,offset,cut,iw2,ih-cut,0,sky,W,H-sky)
  for(const cell of cells){
@@ -43,6 +44,7 @@ export function render(battleCols=0){
  W=innerWidth;H=innerHeight;scale=Math.min(2,devicePixelRatio)
  canvas.width=W*scale;canvas.height=H*scale;c.scale(scale,scale)
  const portrait=phone(),cols=battleCols||(portrait?4:7),rows=battleCols?4:portrait?7:4
+ const compactBattle=battleCols>0&&(portrait||W<650)
  const cam=new PerspectiveCamera(34,W/H,.1,200)
  const d=rows*(portrait?3.45:2.25)
  cam.position.set(0,.75*d,.66*d)
@@ -58,10 +60,10 @@ export function render(battleCols=0){
   const p=project(x,y)
   const depth=(far.y-p.y)/(far.y-near.y)
   // Keep the far edge inside the viewport when the house is in the crop.
-  const left=.304-.227*depth
-  // Leave room for a visitor stopped just outside the last plant.
-  const right=battleCols ? .916 : .996
-  const screenX=portrait ? W*(left+(right-left)*x/cols) : W*.511+sx*p.x
+  const left=compactBattle ? .081-.057*depth : .304-.227*depth
+  // Reserve the right edge for an enemy attacking the last column.
+  const right=compactBattle ? .926+.004*depth : .996
+  const screenX=portrait||compactBattle ? W*(left+(right-left)*x/cols) : W*.511+sx*p.x
   return [screenX,top+(base-top)*depth]
  }
  const order=battleCols?Array.from({length:cols*rows},(_,i)=>i):positions(portrait)
@@ -71,7 +73,7 @@ export function render(battleCols=0){
   const w=pt(x+1,y+.63)[0]-pt(x,y+.63)[0],h=corners[2][1]-corners[0][1]
   return {u,v,w,h,corners,shade:(x+y)%2,x,y}
  })
- scene()
+ scene(compactBattle)
  return cells
 }
 

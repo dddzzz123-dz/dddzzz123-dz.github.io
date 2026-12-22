@@ -38,21 +38,27 @@ const opening=[
  [[0,2,2],[2,0,1],[4,1,0],[5,3,0],[7,2,0],[9,0,0],[11,3,1],[13,1,2],[15,3,0]]
 ]
 // Keep only one schedule in memory, even on a long run.
-function invasion(number){
+function invasion(number,seed){
  if(number<opening.length)return opening[number]
  const elite=(number+1)%5===0
- const count=Math.min(28,10+Math.floor(number*.9))+(elite?3:0)
- const interval=Math.max(.52,1.13-.026*number)
- const start=Math.floor(Math.random()*4)
+ const count=Math.min(32,11+number)+(elite?4:0)
+ const interval=Math.max(.46,1.08-.033*number)
+ // Roll each wave separately so shared challenges have identical spawn schedules.
+ let state=(seed+number)>>>0
+ function roll(){
+  state=(Math.imul(1664525,state)+1013904223)>>>0
+  return state/4294967296
+ }
+ const start=Math.floor(roll()*4)
  return Array.from({length:count},(_,i)=>{
   const lane=(start+i*3+Math.floor(i/4)*number)%4
-  const kind=elite&&i%3===0?2:Math.random()<.24?2:Math.random()<.44?1:0
+  const kind=elite&&i%3===0?2:roll()<.26?2:roll()<.48?1:0
   return [i*interval,lane,kind]
  })
 }
-export function round(cols,events={}){
- const s={cols,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
- let clock=-5,index=0,id=0,wave=invasion(0)
+export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
+ const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
+ let clock=-5,index=0,id=0,wave=invasion(0,seed)
  function plant(x,y,kind){
   const type=plants[kind]
   if(!type||s.end||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=cols||y<0||y>=4||s.mana<type.cost)return false
@@ -74,8 +80,25 @@ export function round(cols,events={}){
   s.mana=Math.max(0,s.mana-type.cost)
   return true
  }
+ function dig(x,y){
+  if(s.end)return false
+  const index=s.units.findIndex(u=>u.x===x&&u.y===y)
+  if(index===-1)return false
+  const [removed]=s.units.splice(index,1)
+  for(const bug of s.bugs)if(bug.blocker===removed.id)bug.blocker=undefined
+  return true
+ }
+ function revive(){
+  if(s.end!=='lost'||s.revived)return false
+  s.revived=true;s.end='';s.lives=1
+  s.mana=Math.max(s.mana,110)
+  s.cold=5
+  // Keep the wave and its survivors; give the player space to rebuild.
+  for(const b of s.bugs)b.x=Math.max(b.x,(cols-1)*.62)
+  return true
+ }
  function freeze(){
-  if(s.cool>0)return false
+  if(s.end||s.cool>0||s.cold>0)return false
   s.cool=19;s.cold=3.2
   return true
  }
@@ -88,11 +111,9 @@ export function round(cols,events={}){
   while(index<wave.length&&clock>=wave[index][0]){
    const [,y,kind]=wave[index++],type=bugs[kind]
    const level=Math.max(0,s.wave-2)
-   // Narrow boards have two fewer columns to build damage in.
-   const growth=cols===5 ? .054 : .105
-   const hp=Math.round(type.hp*(1+growth*level)*((s.wave+1)%5===0&&kind===2?1.24:1))
+   const hp=Math.round(type.hp*(1+.13*level)*((s.wave+1)%5===0&&kind===2?1.24:1))
    events.bugCall?.(kind)
-   s.bugs.push({id:id++,x:cols-.55,y,kind,hp,max:hp,slow:0,flash:0})
+   s.bugs.push({id:id++,x:cols-.55,y,kind,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.055)})
   }
   const upcoming=wave[index]
   s.incoming=upcoming&&upcoming[0]-clock<=5?{lane:upcoming[1],seconds:Math.max(1,Math.ceil(upcoming[0]-clock-1e-8))}:null
@@ -146,21 +167,22 @@ export function round(cols,events={}){
    if(b.hp<=0){s.kills++;s.mana=Math.min(180,s.mana+2);continue}
    b.flash-=dt;b.slow-=dt
    if(b.deepSlow>0)b.deepSlow-=dt
-   if(s.cold>0)continue
    const block=s.units.find(u=>u.y===b.y&&b.x>=u.x-.1&&b.x-u.x<=.56)
-   if(block)block.hp-=bugs[b.kind].damage*dt
-   else b.x-=bugs[b.kind].speed*(cols-1)*dt*(b.deepSlow>0 ? .4 : b.slow>0 ? .55 : 1)
+   b.blocker=block?.id
+   if(s.cold>0)continue
+   if(block)block.hp-=b.bite*dt
+   else b.x-=bugs[b.kind].speed*b.pace*(cols-1)*dt*(b.deepSlow>0 ? .4 : b.slow>0 ? .55 : 1)
    if(b.x<-.4){b.passed=true;s.lives=Math.max(0,s.lives-1)}
   }
   s.bugs=s.bugs.filter(b=>b.hp>0&&!b.passed)
   s.units=s.units.filter(u=>u.hp>0)
   if(s.lives<=0)s.end='lost'
   else if(index===wave.length&&!s.bugs.length){
-   s.wave++;wave=invasion(s.wave);clock=-4;index=0;s.shots=[]
+   s.wave++;wave=invasion(s.wave,seed);clock=-4;index=0;s.shots=[]
    s.mana=Math.min(180,s.mana+18)
    if(s.wave%5===0)s.lives=Math.min(3,s.lives+1)
   }
  }
  tick(0)
- return {s,tick,plant,freeze}
+ return {s,tick,plant,dig,freeze,revive}
 }

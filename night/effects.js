@@ -108,3 +108,13 @@ export function bugCall(kind,preview=false){
   tone(t+.12,164,70,.18,.065,'triangle')
  }
 }
+
+export function loseSound(){
+ if(!ac||sound.getAttribute('aria-pressed')!=='true')return
+ const start=ac.currentTime
+ ;[392,311.13,261.63,196,130.81].forEach((f,i)=>{
+  const t=start+i*.145
+  tone(t,f,f*.95,i===4 ? .82:.36,.09,'triangle')
+  tone(t,f/2,f*.48,i===4 ? .95:.42,.047)
+ })
+}

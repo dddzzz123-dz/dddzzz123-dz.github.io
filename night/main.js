@@ -1,11 +1,12 @@
 import {projects} from '../plots/projects.js'
 import {arrange,capacity} from '../plots/layout.js'
-import {render,ready} from './view.js?v=room'
+import {render,ready} from './view.js?v=seven'
 import {flower} from './flora.js?v=jade'
-import {$,icons,openWork,notice} from '../plots/works.js'
+import {$,icons,openWork} from '../plots/works.js'
 import {flit} from './motion.js?v=feedback'
-import {chime,unlockEffects} from './effects.js?v=feedback'
-import {start} from './watch.js?v=jade'
+import {chime,unlockEffects} from './effects.js?v=rematch'
+import {start} from './watch.js?v=spade'
+import {target} from './challenge.js?v=rematch'
 import {beginMusic,endMusic} from './music.js?v=twins'
 import {flourish} from './flourish.js'
 import './weather.js?v=2'
@@ -69,6 +70,10 @@ $('#prev').onclick=()=>{page=(page+pages-1)%pages;draw()}
 const arrival=$('#arrival'),letter=$('#letter'),seal=$('#seal')
 // A refresh opens the sealed letter again, even if the previous page was in battle.
 if(history.state?.defending)history.replaceState(null,'')
+if(target){
+ $('#invite').textContent='好友挑战 · 第 '+target.wave+' 波 / '+target.kills+' 只'
+ $('#invite').hidden=false
+}
 let countdown,timer
 function garden(){
  clearTimeout(countdown)
@@ -114,6 +119,12 @@ function layout(){
  else draw()
 }
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(layout,80)})
-icons();layout()
-ready.then(layout).catch(()=>notice('背景加载失败，请刷新页面'))
+icons()
+// Only reveal controls once their art, event handlers and first frame are ready.
+const art=['east.png','bloom.png','dealer.png','clockwork.png'].map(src=>{
+ const img=new Image()
+ img.src=src
+ return img.decode()
+})
+export const prepared=Promise.all([ready,...art,$('#seal img').decode(),$('#letter img').decode()]).then(layout)
 

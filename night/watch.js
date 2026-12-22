@@ -1,11 +1,13 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=twins'
+import {round,plants,canGraft,unlockWave} from './round.js?v=spade'
 import {beginMusic,pauseLoop} from './music.js?v=twins'
 import {projectile,flight,impact} from './volley.js?v=twins'
 import {flower,hybridName} from './flora.js?v=jade'
-import {render} from './view.js?v=room'
+import {render} from './view.js?v=seven'
 import {flit} from './motion.js?v=feedback'
-import {chime,hit,bugCall,unlockEffects} from './effects.js?v=feedback'
+import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=rematch'
 import {$,icons} from '../plots/works.js'
+
+import {target,shareRun} from './challenge.js?v=rematch'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -17,12 +19,18 @@ export function start(back){
   try{localStorage.setItem(recordKey,String(best))}catch{}
  }
  const main=$('main'),panel=$('#combat'),score=$('#score'),choices=$('#choices')
- const cols=innerWidth<650?5:7,actors=new Map()
- let model,s,cells,cue,unlocked,selected=5,paused=false,raf,last=0
+ const cols=7,actors=new Map()
+ let model,s,cells,cue,unlocked,digging=false,selected=5,paused=false,raf,last=0
  panel.hidden=false;$('footer').hidden=true;main.className='battle'
  main.ariaLabel='守住后院'
  choices.replaceChildren()
- const message=$('#combatNote')
+ const message=$('#combatNote'),shovel=$('#shovel')
+ shovel.onclick=()=>{
+  if(paused)return
+  digging=!digging
+  message.hidden=true
+  updateHUD()
+ }
  let timeout
  function note(text){
   message.textContent=text
@@ -36,7 +44,7 @@ export function start(back){
   b.ariaLabel=p.name+' · '+p.effect+' · '+p.cost+' 月光'
   b.innerHTML='<i data-lucide="'+p.role+'"></i>'+flower(kind)+'<small>'+p.cost+'</small>'
   b.onclick=()=>{
-   selected=kind;chime(kind);updateHUD()
+   digging=false;selected=kind;chime(kind);updateHUD()
    if(matchMedia('(hover: none)').matches)note(p.name+' · '+p.effect)
   }
   choices.append(b)
@@ -48,7 +56,7 @@ export function start(back){
   $('#wave').textContent=(number%5===0?'重甲 · ':'')+'第 '+number+' 波'
   if(!unlocked&&number>=unlockWave){
    unlocked=true
-   note('已解锁杂交 · 选卡后点另一种植物')
+   note('已解锁杂交 · 选卡后点已有植物')
   }
   cue.hidden=!s.incoming
   if(s.incoming){
@@ -58,24 +66,24 @@ export function start(back){
   }
   if(number>best)remember()
   $('#mana span').textContent=Math.floor(s.mana)
-  $('#freeze span').textContent=s.cool>0?Math.ceil(s.cool)+'s':''
-  $('#freeze').disabled=s.cool>0
+  const wait=Math.max(s.cool,s.cold)
+  $('#freeze span').textContent=wait>0?Math.ceil(wait)+'s':''
+  $('#freeze').disabled=wait>0
+  shovel.setAttribute('aria-pressed',digging)
+  main.classList.toggle('digging',digging)
   for(const b of choices.children){
-   b.setAttribute('aria-pressed',Number(b.dataset.kind)===selected)
+   b.setAttribute('aria-pressed',!digging&&Number(b.dataset.kind)===selected)
    b.classList.toggle('poor',s.mana<plants[b.dataset.kind].cost)
   }
   for(const el of main.querySelectorAll('.plot')){
    const i=Number(el.dataset.i)
    const base=s.units.find(u=>u.x===i%cols&&u.y===Math.floor(i/cols))
-   el.hidden=!!base&&!canGraft(base,number)
-   el.classList.toggle('merge',!!base&&!el.hidden)
-   if(base){
-    const guard=actors.get(base.id)
-    if(!guard)continue
-    guard.classList.toggle('targetable',!el.hidden)
-    guard.onclick=el.hidden?null:el.onclick
-   }
-   el.ariaLabel=base&&!el.hidden?'杂交成'+hybridName(base.kind,selected):el.dataset.label
+   const available=!digging&&base&&canGraft(base,number)
+   el.classList.toggle('occupied',!!base)
+   el.classList.toggle('merge',!!available)
+   el.tabIndex=digging&&!base?-1:0
+   if(digging)el.ariaLabel=base?'铲除'+(base.graft==null?plants[base.kind].name:hybridName(base.kind,base.graft)):'取消铲除'
+   else el.ariaLabel=available?'杂交成'+hybridName(base.kind,selected):base?'查看植株状态':el.dataset.label
    el.classList.toggle('ready',s.mana>=plants[selected].cost)
   }
  }
@@ -87,16 +95,25 @@ export function start(back){
   cue.innerHTML='<i data-lucide="chevrons-left"></i><span></span>'
   main.append(cue)
   icons()
-  cells.forEach(({corners,x,y,u,v,h,w},i)=>{
+  cells.forEach(({corners,x,y,u,v,h},i)=>{
    const el=document.createElement('button')
    el.className='plot';el.dataset.i=i
    el.dataset.label='种在第 '+(y+1)+' 行第 '+(x+1)+' 格'
    const left=Math.min(...corners.map(p=>p[0])),top=corners[0][1]
-   Object.assign(el.style,{width:Math.ceil(w*1.4)+'px',height:h+'px',left:left+'px',top:top+'px',clipPath:'polygon('+corners.map(([a,b])=>(a-left)+'px '+(b-top)+'px').join(',')+')'})
+   Object.assign(el.style,{width:Math.ceil(Math.max(...corners.map(p=>p[0]))-left)+'px',height:h+'px',left:left+'px',top:top+'px',clipPath:'polygon('+corners.map(([a,b])=>(a-left)+'px '+(b-top)+'px').join(',')+')'})
    el.style.setProperty('--cross',u-left+'px')
    el.onclick=()=>{
     if(paused)return
     const base=s.units.find(p=>p.x===x&&p.y===y)
+    if(digging){
+     digging=false
+     if(model.dig(x,y)){
+      flit(u,v-h*.28,base.kind);chime(0);paint()
+     }
+     updateHUD()
+     return
+    }
+    if(base&&!canGraft(base,s.wave+1))return note(base.graft!=null?'已融合':'第 '+unlockWave+' 波解锁融合')
     if(!model.plant(x,y,selected))return note(s.mana<plants[selected].cost?'月光不足':'这格被占了')
     if(base){
      const effect=base.kind===selected
@@ -145,6 +162,8 @@ export function start(back){
     }
    }
    el.classList.toggle('firing',entity.kick>.045)
+   el.classList.toggle('targetable',canGraft(entity,s.wave+1))
+   if(!el.onclick)el.onclick=()=>main.querySelector('.plot[data-i="'+(y*cols+x)+'"]').click()
   }
   if(bug&&entity.hitId!==undefined&&entity.hitId!==el.hitId){
    el.hitId=entity.hitId
@@ -156,6 +175,10 @@ export function start(back){
    el.style.setProperty('--hp',100*entity.hp/entity.max+'%')
   }
   if(bug){
+   // A biting enemy can straddle the next tile. Route clicks to its living blocker.
+   const blocker=actors.get(entity.blocker)
+   el.classList.toggle('biting',!!blocker)
+   el.onclick=blocker?blocker.onclick:null
    el.classList.toggle('chilled',s.cold>0||entity.slow>0)
    el.classList.toggle('flash',entity.flash>0)
   }
@@ -182,15 +205,26 @@ export function start(back){
   while(dt>0){const step=Math.min(.02,dt);model.tick(step);dt-=step}
   paint()
   if(now>=hud){updateHUD();hud=now+130}
-  if(s.end){chime(0,true);stop();return}
+  if(s.end){stop();loseSound();return}
   raf=requestAnimationFrame(frame)
  }
  function stop(){
-  paused=true;cancelAnimationFrame(raf)
+  paused=true;digging=false;cancelAnimationFrame(raf)
   pauseLoop()
-  score.querySelector('h2').textContent=s.end?'后院失守':'已暂停'
-  score.querySelector('p').textContent='第 '+(s.wave+1)+' 波 · 击退 '+s.kills+' 只 · 最高 '+best+' 波'
-  $('#resume').hidden=!!s.end;$('#again').textContent=s.end?'再来一局':'重新开始'
+  updateHUD()
+  score.classList.toggle('lost',!!s.end)
+  $('#resultTitle').textContent=s.end?'YOU LOSE':'已暂停'
+  $('#resultStats').textContent='第 '+(s.wave+1)+' 波 · 击退 '+s.kills+' 只 · 最高 '+best+' 波'
+  $('#resultTarget').hidden=!target
+  if(target){
+   const ahead=s.wave+1>target.wave||s.wave+1===target.wave&&s.kills>target.kills
+   $('#resultTarget').textContent=(ahead?'已超越':'好友战绩')+' · 第 '+target.wave+' 波 / '+target.kills+' 只'
+  }
+  $('#shareStatus').textContent=''
+  $('#manualLink').hidden=true
+  $('#resume').hidden=!!s.end
+  $('#revive').hidden=!s.end||s.revived
+  $('#again').textContent=s.end?'再来一局':'重新开始'
   score.showModal()
  }
  function resume(){
@@ -199,12 +233,22 @@ export function start(back){
   if(document.hidden)stop()
  }
  function restart(){
-  unlocked=false;message.hidden=true
-  model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
+  unlocked=false;digging=false;message.hidden=true
+  model=round(cols,{hit,bugCall},target?.seed);s=model.s;selected=5;resize();resume()
  }
  function visibility(){if(document.hidden&&!paused)stop()}
- function key(e){if(e.key==='Escape'&&!paused){e.preventDefault();stop()}}
+ function key(e){
+  if(e.key!=='Escape'||paused)return
+  e.preventDefault()
+  if(digging){digging=false;updateHUD()}
+  else stop()
+ }
  $('#freeze').onclick=()=>{if(model.freeze()){chime(1,true);updateHUD();flit(innerWidth/2,innerHeight*.4,3,true)}}
+ $('#revive').onclick=()=>{
+  if(!model.revive())return
+  paint();updateHUD();resume();chime(1,true)
+ }
+ $('#share').onclick=()=>shareRun(s,$('#shareStatus'),$('#manualLink'))
  $('#resume').onclick=resume;$('#pause').onclick=stop;$('#again').onclick=restart
  score.oncancel=e=>{e.preventDefault();if(!s.end)resume();else $('#leave').click()}
  function exit(){
