@@ -1,13 +1,13 @@
-import {projects} from '../plots/projects.js'
+import {projects} from '../plots/projects.js?v=harvest'
 import {arrange,capacity} from '../plots/layout.js'
 import {render,ready} from './view.js?v=restore'
 import {flower} from './flora.js?v=jade'
-import {$,icons,openWork} from '../plots/works.js'
+import {$,icons,openWork} from '../plots/works.js?v=harvest'
 import {flit} from './motion.js?v=feedback'
-import {chime,unlockEffects} from './effects.js?v=rematch'
-import {start} from './watch.js?v=cinema'
+import {chime,unlockEffects} from './effects.js?v=harvest'
+import {start} from './watch.js?v=harvest'
 import {beginMusic,endMusic} from './music.js?v=twins'
-import {flourish} from './flourish.js'
+import {flourish} from './flourish.js?v=harvest'
 import './weather.js?v=2'
 
 const main=$('main')

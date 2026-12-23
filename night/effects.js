@@ -84,7 +84,7 @@ export function hit(shot,bug,lethal){
  const t=ac.currentTime
  lastHit=t
  const pitch=.95+Math.random()*.1
- const body=[0,620,265,740,450,345][shot]*pitch
+ const body=[265,620,265,740,450,345][shot]*pitch
  crack(t,bug===2 ? .78 : 1.12)
  tone(t,body,bug===2?62:94,.112,lethal ? .14 : .105,'triangle')
  if(bug===2)tone(t,990*pitch,570,.12,.042)

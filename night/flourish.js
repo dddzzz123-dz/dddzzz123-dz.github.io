@@ -1,4 +1,4 @@
-import {projectile,flight,impact} from './volley.js'
+import {projectile,flight,impact} from './volley.js?v=harvest'
 const quiet=matchMedia('(prefers-reduced-motion:reduce)')
 // Timing, projectile count and gesture all follow the plant's silhouette.
 const moves=[

@@ -19,15 +19,17 @@ function manaLimit(waveNumber){
 // The stronger attacker supplies the projectile, while both parents supply traits.
 function traits(a,b){
  const has=k=>a===k||b===k
- const shot=[2,5,4,3,1].find(has)
- const type=plants[shot]
+ const cannon=a===0&&b===0
+ const shot=cannon?0:[2,5,4,3,1].find(has)
+ const type=cannon?{power:28,delay:2.8}:plants[shot]
  const duo=b!=null
  const max=plants[a].hp+(duo?plants[b].hp:0)
  const twin=a===b
  const combatPair=duo&&!twin&&!has(0)&&!has(1)
- return {max,production:has(1)?crop*(twin?2:1):0,shot,slow:has(3)?(twin?3:2):0,pierce:has(4),splash:has(2),
+ const multiplier=twin&&a===2 ? 1.35 : twin&&a!==5&&!cannon ? 2 : combatPair ? 1.65 : 1
+ return {max,production:has(1)?crop*(twin?2:1):0,shot,slow:has(3)?(twin?3:2):0,pierce:has(4),splash:has(2)||cannon,
   volley:twin&&a===2?5:type?.burst||1,
-  power:type?type.power*(twin&&a!==2&&a!==5?2:combatPair?1.3:1):0,
+  power:type?type.power*multiplier:0,
   delay:type?type.delay*(twin&&a===5 ? .5 : has(5)&&shot!==5 ? .72 : 1):0}
 }
 export function canGraft(unit,wave){
@@ -49,7 +51,7 @@ function invasion(number,seed){
  if(number<opening.length)return opening[number]
  const elite=(number+1)%5===0
  const count=Math.min(32,11+number)+(elite?4:0)
- const interval=Math.max(.46,1.08-.033*number)
+ const interval=Math.max(.62,1.08-.033*number)
  // Keep each wave's spawn schedule independent of earlier waves.
  let state=(seed+number)>>>0
  function roll(){
@@ -64,7 +66,7 @@ function invasion(number,seed){
  })
 }
 export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
- const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:'',incoming:null}
+ const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:''}
  let clock=-5,index=0,id=0,wave=invasion(0,seed)
  const appearances=[0,0]
  s.manaCap=manaLimit(1)
@@ -102,7 +104,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
  }
  function revive(){
   if(s.end!=='lost'||s.revived)return false
-  s.revived=true;s.end='';s.lives=1
+  s.revived=true;s.end='';s.lives=3
   s.mana=Math.max(s.mana,110)
   s.cold=5
   // Keep the wave and its survivors; give the player space to rebuild.
@@ -123,15 +125,16 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   while(index<wave.length&&clock>=wave[index][0]){
    const [,y,kind]=wave[index++],type=bugs[kind]
    const level=Math.max(0,s.wave-2)
-   const hp=Math.round(type.hp*(1+.13*level)*((s.wave+1)%5===0&&kind===2?1.24:1))
+   const growth=1+.13*Math.min(6,level)+.06*Math.max(0,level-6)
+   const hp=Math.round(type.hp*growth*((s.wave+1)%5===0&&kind===2?1.24:1))
    events.bugCall?.(kind)
    // Visual rotation must not consume gameplay RNG or depend on projectile IDs.
    const variant=kind===2 ? Number((s.wave+1)%5===0)
     : s.wave>=2+kind ? ++appearances[kind]%2 : 0
-   s.bugs.push({id:id++,x:cols-.55,y,kind,variant,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.055)})
+   s.bugs.push({id:id++,x:cols-.55,y,kind,variant,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.035)})
   }
-  const upcoming=wave[index]
-  s.incoming=upcoming&&upcoming[0]-clock<=5?{lane:upcoming[1],seconds:Math.max(1,Math.ceil(upcoming[0]-clock-1e-8))}:null
+  // Fusions grow with the midgame. Enemy strength keeps rising beyond the cap.
+  const fusionBoost=1+Math.min(.85,Math.max(0,s.wave-4)*.045)
   for(const u of s.units){
    if(u.production){
     u.harvest+=dt
@@ -147,20 +150,36 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    u.kick=Math.max(0,u.kick-dt)
    u.next-=dt
    if(u.next>0)continue
-   const enemy=s.bugs.find(b=>b.y===u.y&&b.x>=u.x-.12)
+   let enemy
+   for(const b of s.bugs){
+    if(b.y===u.y&&b.x>=u.x-.12&&(!enemy||b.x<enemy.x))enemy=b
+   }
    if(!enemy&&!u.burst)continue
    const count=u.volley
    const part=u.burst
    u.burst=(part+1)%count
    u.next=u.burst ? .135 : u.delay-(count-1)*.135
    u.kick=.12
+   const range=Math.max(.6,(enemy?.x??cols)-u.x)
    s.shots.push({id:id++,x:u.x+.2,y:u.y,origin:u.x,kind:u.shot,part,count,age:0,
-    slow:u.slow,pierce:u.pierce,splash:u.splash,power:u.power,
-    range:Math.max(.6,(enemy?.x??cols)-u.x),struck:new Set()})
+    slow:u.slow,pierce:u.pierce,splash:u.splash,power:u.power*(u.graft==null?1:fusionBoost),
+    range,struck:new Set(),target:u.shot===0?enemy:null})
   }
   for(const p of s.shots){
-   const type=plants[p.kind],from=p.x
-   p.age+=dt;p.x+=dt*type.speed
+   const from=p.x
+   p.age+=dt
+   if(p.target){
+    // A minimum flight time keeps the arc visible even at point-blank range.
+    p.progress=Math.min(1,p.age/(.48+.075*p.range))
+    p.x=p.origin+(p.target.x-p.origin)*p.progress
+    if(p.progress<1)continue
+    p.hit=true
+    for(const b of s.bugs){
+     if(b.y===p.y&&b.hp>0&&Math.abs(b.x-p.x)<=1.32)strike(p,b)
+    }
+    continue
+   }
+   p.x+=dt*plants[p.kind].speed
    // A piercing nib may touch the same target over several frames.
    for(const target of s.bugs){
     if(target.hp<=0||target.y!==p.y||p.struck.has(target.id)||target.x<from-.32||target.x>p.x+.26)continue
@@ -168,12 +187,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
      if(b!==target&&(!p.splash||b.y!==p.y||Math.abs(b.x-target.x)>1.32))continue
      if(b.hp<=0||p.struck.has(b.id))continue
      p.struck.add(b.id)
-     b.hp-=p.power;b.flash=.12;b.hitKind=p.kind;b.hitId=p.id
-     events.hit?.(p.kind,b.kind,b.hp<=0)
-     if(p.slow){
-      b.slow=Math.max(b.slow,p.slow)
-      if(p.slow===3)b.deepSlow=3
-     }
+     strike(p,b)
     }
     if(!p.pierce){p.hit=true;break}
    }
@@ -197,7 +211,16 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    s.wave++;wave=invasion(s.wave,seed);clock=-4;index=0;s.shots=[]
    s.manaCap=manaLimit(s.wave+1)
    addMana(18)
+   for(const u of s.units)if(u.graft!=null)u.hp=Math.min(u.max,u.hp+u.max*.12)
    if(s.wave%5===0)s.lives=Math.min(3,s.lives+1)
+  }
+ }
+ function strike(p,b){
+  b.hp-=p.power;b.flash=.12;b.hitKind=p.kind;b.hitId=p.id
+  events.hit?.(p.kind,b.kind,b.hp<=0)
+  if(p.slow){
+   b.slow=Math.max(b.slow,p.slow)
+   if(p.slow===3)b.deepSlow=3
   }
  }
  tick(0)

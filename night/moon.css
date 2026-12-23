@@ -34,7 +34,37 @@ main:not(.battle):not(:has(.pointed)) .spec:focus-visible span{opacity:1;visibil
 @keyframes wind{0%,100%{rotate:-1.75deg}50%{rotate:2.3deg;scale:1 1.017}}
 dialog{--paper:#f5e3b8}
 dialog::backdrop{background:#0a061cc7}
-#list{border-left:5px solid #372534}
+#viewer,#list{margin:0 0 0 auto;height:100dvh;box-shadow:-10px 0 32px #0508184d}
+#viewer{width:min(1100px,max(72vw,min(820px,92vw)))}
+#list{width:min(540px,72vw)}
+#viewer.expanded,#list.expanded{width:100%}
+#listTitle{margin-right:auto}
+:is(#viewer,#list) .bar{padding-top:max(6px,env(safe-area-inset-top));padding-right:max(12px,env(safe-area-inset-right));gap:6px}
+:is(#viewer,#list) .bar>:is(button,a){width:40px;height:42px;border-radius:6px}
+.bar>:is(button,a):hover{background:#462d1714}
+.bar :focus-visible{outline:2px solid #346414;outline-offset:-3px}
+dialog:not(.expanded) [data-expand] svg:last-child,.expanded [data-expand] svg:first-child{display:none}
+#viewer{overflow:hidden}
+#stage,#tabs{min-width:0;min-height:0}
+#stage[aria-busy=true] iframe{background:transparent}
+#stage[aria-busy=true]:before{content:"";position:absolute;inset:0;margin:auto;width:36px;height:36px;box-shadow:inset 9px -4px #86623d;border-radius:50%;animation:moonrise 1.2s ease-in-out infinite alternate;pointer-events:none}
+@media(max-width:580px){
+ #viewer .bar:has(#tabs>:nth-child(2)){flex-wrap:wrap}
+ #tabs:has(>:nth-child(2)){order:1;flex:1 0 100%;padding-inline:8px;gap:8px 13px;flex-wrap:wrap;justify-content:space-evenly}
+ #tabs:has(>:nth-child(2))>*{height:32px;font-size:13px}
+ #viewer .bar:has(#tabs>:nth-child(2)) [data-close]{margin-right:auto}
+ #viewer:has(#tabs>:nth-child(2)) aside{top:90px}
+}
+@media(max-width:900px){
+ #viewer,#list{width:calc(100% - clamp(36px,8vw,72px))}
+ :is(#viewer,#list) .bar{padding-left:5px;gap:2px}
+ :is(#viewer,#list) .bar>:is(button,a){width:36px}
+ #listTitle{padding-left:10px;font-size:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #viewer[open],#list[open]{animation:slideIn .22s ease-out}
+ @keyframes slideIn{from{transform:translateX(45px);opacity:0}}
+}
 #rows h3{font-size:22px;color:#293a37;font-weight:900;border-bottom:2px solid #967153;margin-bottom:3px;padding-bottom:6px}
 #rows h4{margin-bottom:4px}
 #tabs a{white-space:nowrap;font-size:14px}
@@ -117,6 +147,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 :is(footer,#choices) .wood:focus-visible:after,#freeze:focus-visible:after{visibility:visible}
 @media(hover:hover){:is(footer,#choices) .wood:hover:after,#freeze:hover:after{visibility:visible}}
 #freeze:disabled{filter:saturate(.25);cursor:default}
+#belt:has(#combatNote:not([hidden])) :is(#choices .wood,#freeze):after{visibility:hidden}
 #score{padding:25px 20px 15px;text-align:center;background:#21192a;border:2px solid #dfa95f;color:#ffeecc;border-radius:7px;width:min(396px,94%);max-height:94svh;overflow:auto}
 #score.lost h2{font:900 46px/1 Georgia,serif;color:#ffca76;text-shadow:0 3px #9a4327,0 5px #120d20}
 #score .playActions,#score .socialActions{display:flex;align-items:center;justify-content:center;gap:12px}
@@ -151,7 +182,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 #clip{display:block;width:100%;height:100%;pointer-events:none}
 .reelBar,.reelActions{position:absolute;left:0;right:0;display:flex;align-items:center;gap:6px;padding:12px}
 .reelBar{top:0}
-.reelActions{bottom:0;justify-content:center;padding-bottom:6%}
+.reelActions{top:50%;translate:0 -50%;justify-content:center}
 #reel :is(a,button),#reelStatus{min-height:40px;padding:0 13px;gap:5px;border-radius:24px;font-size:14px;font-weight:600;background:#10111ab3;backdrop-filter:blur(12px);white-space:nowrap}
 #reel svg{width:19px;height:19px}
 #reel a svg{width:16px;height:16px}
@@ -192,7 +223,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 .guard{--hp-color:#97e55a}
 .shot{translate:-50% -50%}
 .shot svg{display:block;width:100%;rotate:var(--spin);filter:drop-shadow(0 1px 1px #120e23) drop-shadow(0 0 3px var(--trail))}
-.shot:before{content:'';position:absolute;inset:37% 62% 37% -115%;background:linear-gradient(90deg,transparent,var(--trail));clip-path:polygon(0 50%,100% 0,100% 100%)}
+.shot:before{content:'';position:absolute;inset:37% 62% 37% -115%;background:linear-gradient(90deg,transparent,var(--trail));clip-path:polygon(0 50%,100% 0,100% 100%);transform-origin:right center;rotate:var(--pitch,0deg)}
 .guard .specimen{transition:transform .12s}
 .guard.firing .specimen{transform:translateX(-5%) rotate(-6deg) scale(1.04,.94);transition-duration:.055s}
 .impact{position:absolute;z-index:45;pointer-events:none;translate:-50% -50%;aspect-ratio:1}
@@ -338,11 +369,8 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 .sprite.graft{background-image:url('hybrids.png');background-size:500% 300%}
 #choices .wood>svg{position:absolute;top:-6px;left:-5px;width:24px;height:24px;padding:2px;color:#ffe897;background:#271c29;border:1px solid #daae63;border-radius:50%;z-index:1;pointer-events:none}
 #choices .wood.poor .specimen{filter:saturate(.3);opacity:.7}
-#combatNote,.cue{position:absolute;pointer-events:none;font:bold 14px/1.4 'Microsoft YaHei',sans-serif;border-radius:6px;background:#191420f5;border:1px solid #ddaa65;color:#ffedb2;box-shadow:0 3px 0 #0c0a1a}
+#combatNote{position:absolute;pointer-events:none;font:bold 14px/1.4 'Microsoft YaHei',sans-serif;border-radius:6px;background:#191420f5;border:1px solid #ddaa65;color:#ffedb2;box-shadow:0 3px 0 #0c0a1a}
 #combatNote{bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 11px}
-.cue{z-index:32;display:flex;align-items:center;gap:1px;translate:-50% -90%;padding:1px 7px 2px 2px;color:#ffbd85;border-color:#ef955e;font:bold 18px Georgia}
-.cue svg{width:21px;height:23px;animation:incoming .7s ease-in-out infinite alternate}
-@keyframes incoming{to{transform:translateX(-4px)}}
 .guard,.bug.biting{pointer-events:auto;cursor:pointer}
 .bug.biting{clip-path:ellipse(49% 48% at 50% 50%)}
 .plot.occupied:not(.merge):after{display:none}
@@ -356,10 +384,8 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 @media(max-width:650px),(max-height:480px){
  #choices .wood>svg{height:19px;width:19px;padding:2px}
  #combatNote{font-size:12px}
- .cue{font-size:15px;padding-right:5px}
- .cue svg{width:17px;height:19px}
  .plot.merge:after{font-size:13px}
  .gain{font-size:17px}
 }
-@media(prefers-reduced-motion:reduce){.cue svg{animation:none}.gain{animation-duration:.5s}}
+@media(prefers-reduced-motion:reduce){.gain{animation-duration:.5s}}
 

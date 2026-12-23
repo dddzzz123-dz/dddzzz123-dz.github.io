@@ -1,15 +1,15 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=visitors'
+import {round,plants,canGraft,unlockWave} from './round.js?v=harvest'
 import {monster,sizes} from './monsters.js'
 import {beginMusic,pauseLoop} from './music.js?v=twins'
-import {projectile,flight,impact} from './volley.js?v=twins'
+import {projectile,flight,impact} from './volley.js?v=harvest'
 import {flower,hybridName} from './flora.js?v=jade'
 import {render,redrawYard} from './view.js?v=restore'
 import {flit} from './motion.js?v=feedback'
-import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=rematch'
-import {$,icons} from '../plots/works.js'
+import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=harvest'
+import {$,icons} from '../plots/works.js?v=harvest'
 
 import {shareRun} from './share.js?v=visitors'
-import {reviveReel} from './reel.js?v=cinema'
+import {reviveReel} from './reel.js?v=harvest'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -22,7 +22,7 @@ export function start(back){
  }
  const main=$('main'),panel=$('#combat'),score=$('#score'),choices=$('#choices')
  const cols=7,actors=new Map()
- let model,s,cells,cue,shownCap,digging=false,selected=5,paused=false,raf,last=0
+ let model,s,cells,shownCap,digging=false,selected=5,paused=false,raf,last=0
  panel.hidden=false;$('footer').hidden=true;main.className='battle'
  main.ariaLabel='守住后院'
  choices.replaceChildren()
@@ -64,12 +64,6 @@ export function start(back){
    }
    shownCap=s.manaCap
   }
-  cue.hidden=!s.incoming
-  if(s.incoming){
-   const cell=cells[(s.incoming.lane+1)*cols-1]
-   cue.style.left=cell.u+'px';cue.style.top=cell.v-cell.h*.32+'px'
-   cue.lastElementChild.textContent=s.incoming.seconds
-  }
   if(number>best)remember()
   $('#mana span').textContent=Math.floor(s.mana)
   const wait=Math.max(s.cool,s.cold)
@@ -96,11 +90,6 @@ export function start(back){
  function resize(){
   cells=render(cols)
   main.replaceChildren();actors.clear()
-  cue=document.createElement('div')
-  cue.className='cue'
-  cue.innerHTML='<i data-lucide="chevrons-left"></i><span></span>'
-  main.append(cue)
-  icons()
   cells.forEach(({corners,x,y,u,v,h},i)=>{
    const el=document.createElement('button')
    el.className='plot';el.dataset.i=i
@@ -123,7 +112,7 @@ export function start(back){
     if(!model.plant(x,y,selected))return note(s.mana<plants[selected].cost?'月光不足':'这格被占了')
     if(base){
      const effect=base.kind===selected
-      ? ['640 生命','每 6 秒产 24 月光','五连发溅射','减速 60% · 3 秒','双倍穿透伤害','双倍射速'][selected]
+      ? ['640 生命 · 南瓜炮','每 6 秒产 24 月光','五连发溅射','减速 60% · 3 秒','双倍穿透伤害','双倍射速'][selected]
       : [base.kind,selected].map(k=>['防御','产月光','溅射','减速','穿透','速射'][k]).join(' + ')
      note(hybridName(base.kind,selected)+' · '+effect)
     }
@@ -145,7 +134,7 @@ export function start(back){
   }
   const size=Math.min(w*1.04,row.h*1.12)
   const shot=role==='shot',bug=role==='bug'
-  const width=shot?Math.max(16,Math.min(37,size*.32)):bug?size*sizes[kind]:size
+  const width=shot?(kind===0?Math.max(22,Math.min(58,size*.45)):Math.max(16,Math.min(37,size*.32))):bug?size*sizes[kind]:size
   el.style.width=width+'px'
   const launch=shot?Math.max(0,1-entity.age*6):0
   const offset=shot?launch*([.3,.21,.43,.42,.32,.42][kind]*size-.2*w):0

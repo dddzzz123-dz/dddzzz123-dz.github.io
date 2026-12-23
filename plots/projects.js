@@ -20,7 +20,7 @@ export const projects=[
  {title:'期末复习',category:'学习',slot:21,kind:4,
   story:'写 Python 得动手跑，读伦理案例想随手划句子。每门课的复习方法不同，我就分别做了几个小网站。',
   items:[page('Python','is5312-study'),page('金融科技','EF5560-study'),page('数据分析','is6400-study'),page('AI 伦理','is5113-study')]},
- {title:'采集插件',category:'校企合作',slot:15,kind:5,
+ {title:'浏览器插件',category:'浏览器插件',slot:15,kind:5,
   story:'整理素材时遇到不少重复操作，我给不同网站分别做了插件。',
   items:[plugin('Pinterest','pinterest-collection-console','保存图片时，一起记录搜索词和尺寸。'),
    plugin('花瓣','huaban-downloader','保留队列、去重，下次接着采。'),

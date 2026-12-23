@@ -1,4 +1,4 @@
-import {projects} from '../plots/projects.js'
+import {projects} from '../plots/projects.js?v=harvest'
 
 const reels=[
  {file:'naidan-reel.mp4',kind:1,name:'奶蛋桌宠',repo:'https://github.com/dddzzz123-dz/naidan'},

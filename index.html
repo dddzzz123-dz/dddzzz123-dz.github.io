@@ -15,7 +15,7 @@
  #boot a{color:inherit;font:16px sans-serif}
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=cinema">
+<link rel="stylesheet" href="moon.css?v=harvest">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
 <link rel="preload" href="bloom.png" as="image">
@@ -29,7 +29,7 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- import('./main.js?v=cinema').then(m=>m.prepared).then(()=>{
+ import('./main.js?v=harvest').then(m=>m.prepared).then(()=>{
   clearTimeout(timer)
   document.documentElement.classList.remove('waiting')
  }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
@@ -133,14 +133,19 @@
  </div>
 </dialog>
 <dialog id="list" aria-labelledby="listTitle">
-  <div class="bar"><h2 id="listTitle">全部作品</h2><button data-close aria-label="关闭"><i data-lucide="x"></i></button></div>
+  <div class="bar">
+    <h2 id="listTitle">全部作品</h2>
+    <button data-expand aria-label="全屏" title="全屏"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
+    <button data-close aria-label="关闭" title="关闭"><i data-lucide="x"></i></button>
+  </div>
   <div id="rows"></div>
 </dialog>
 <dialog id="viewer" aria-label="作品">
   <div class="bar">
-    <button data-close aria-label="返回后院" title="返回后院"><i data-lucide="arrow-left"></i></button>
+    <button data-close aria-label="返回" title="返回"><i data-lucide="arrow-left"></i></button>
     <div id="tabs"></div>
     <button id="info" title="为什么做这个" aria-label="为什么做这个" aria-expanded="false"><i data-lucide="info"></i></button>
+    <button data-expand aria-label="全屏" title="全屏"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
     <a id="external" title="新窗口打开" aria-label="新窗口打开" target="_blank" rel="noopener"><i data-lucide="arrow-up-right"></i></a>
   </div>
   <aside hidden></aside>

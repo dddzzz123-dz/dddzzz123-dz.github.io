@@ -1,4 +1,4 @@
-import {projects} from './projects.js'
+import {projects} from './projects.js?v=harvest'
 export const $=s=>document.querySelector(s)
 export const icons=()=>window.lucide.createIcons()
 export const ico=name=>'<i data-lucide="'+name+'"></i>'
@@ -29,7 +29,7 @@ function line(name,link,action,desc){
 export function catalog(single,category){
  const rows=$('#rows')
  rows.replaceChildren()
- $('#listTitle').textContent=single?single.category+' / '+single.title:category||'全部作品'
+ $('#listTitle').textContent=single?single.title:category||'全部作品'
  for(const cat of categories){
   const works=projects.filter(p=>(p.category||'其他')===cat&&(!single||p===single)&&(!category||cat===category))
   if(!works.length)continue
@@ -38,7 +38,7 @@ export function catalog(single,category){
   }
   for(const p of works){
    const items=parts(p)
-   if(!single&&items.length>1){
+   if(!single&&items.length>1&&p.title!==cat){
     const h=document.createElement('h4');h.textContent=p.title;rows.append(h)
    }
    if(single&&p.story){const story=document.createElement('p');story.textContent=p.story;rows.append(story)}
@@ -62,7 +62,7 @@ function note(on){
 export function openWork(p,item=parts(p)[0]){
  if(parts(p).every(i=>i.external))return catalog(p)
  if(!p.items){window.open(item.url,'_blank','noopener');return}
- const url=new URL(item.url,location.href)
+ const url=new URL(item.url,document.baseURI)
  ext.href=url.href;tabs.replaceChildren()
  for(const it of parts(p)){
   const b=document.createElement(it.external?'a':'button')
@@ -73,6 +73,8 @@ export function openWork(p,item=parts(p)[0]){
  }
  note(false);info.hidden=!p.story;aside.textContent=p.story||''
  const frame=document.createElement('iframe')
+ stage.setAttribute('aria-busy','true')
+ frame.onload=()=>{if(frame.parentNode===stage)stage.removeAttribute('aria-busy')}
  frame.src=url.href;frame.title=item.title;frame.allowFullscreen=true
  stage.replaceChildren(frame)
  if(!viewer.open)viewer.showModal()
@@ -84,4 +86,15 @@ viewer.onclose=()=>stage.replaceChildren()
 $('#catalog').onclick=()=>catalog()
 $('#mail').onclick=()=>copy('daisyblue6600@gmail.com')
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
-list.onclick=e=>{if(e.clientX<list.getBoundingClientRect().left)list.close()}
+for(const panel of [list,viewer]){
+ const expand=panel.querySelector('[data-expand]')
+ function setExpanded(on){
+  panel.classList.toggle('expanded',on)
+  expand.title=expand.ariaLabel=on?'还原侧栏':'全屏'
+ }
+ expand.onclick=()=>setExpanded(!panel.classList.contains('expanded'))
+ panel.addEventListener('close',()=>setExpanded(false))
+ panel.addEventListener('click',e=>{
+  if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()
+ })
+}

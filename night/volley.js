@@ -4,7 +4,7 @@ const pip=[
  '<path fill="#d92935" d="M24 35Q6 20 16 14Q21 11 24 17Q29 10 34 15Q41 21 24 35"/>',
  '<path fill="#e13428" d="M24 10L34 23L24 36L14 23Z"/>'
 ]
-const orb='<path fill="#ff7221" d="M6 29Q11 27 14 20L10 17Q19 18 21 6Q38 12 33 20L39 16Q47 38 26 42Q10 44 6 29Z"/><path stroke="none" fill="#fff596" d="M17 31Q24 28 25 19Q37 33 27 37Q17 40 17 31"/>'
+const pumpkin='<path fill="#769437" d="M22 16Q23 9 16 6L22 2Q29 5 27 15L32 8L42 7L37 15L26 18Z"/><path fill="#e25713" d="M24 13C3 5-5 41 15 41Q24 46 33 41C53 42 46 5 24 13Z"/><ellipse cx="24" cy="27" rx="13" ry="16" fill="#ff8e16" stroke="#9f390f" stroke-width="2"/><ellipse cx="24" cy="27" rx="6" ry="16" fill="#ffb026" stroke="#cf540f" stroke-width="2"/><path d="M13 23Q15 17 19 16M22 19L24 16" stroke="#fff6af" fill="none"/>'
 const moon='<path fill="#ffe367" d="M34 6A20 20 0 1 0 39 37Q10 35 34 6Z"/><path fill="#fffbd2" d="M34 11L37 19L45 22L37 25L34 33L31 25L23 22L31 19Z"/>'
 const star='<path fill="#fff089" d="M24 3L30 16L45 18L34 29L37 44L24 36L11 44L14 29L3 18L18 16Z"/>'
 const bell='<path stroke="#052742" stroke-width="9" fill="none" d="M26 5Q48 24 26 43M15 12Q29 24 15 36"/><path stroke="#83fcff" stroke-width="5" fill="none" d="M26 5Q48 24 26 43M15 12Q29 24 15 36"/><circle cx="8" cy="24" r="5" fill="#ffde68"/>'
@@ -13,21 +13,22 @@ const wrench='<path fill="#d4e4de" d="M32 3L27 13L35 20L44 13Q46 29 30 27L16 42Q
 const colors=['#ff9948','#ffe484','#ff584c','#74faff','#cc88ff','#dafdea']
 export function projectile(p){
  const card='<rect x="8" y="3" width="32" height="42" rx="4" fill="#fff4cb"/><g stroke="none">'+pip[p.part%pip.length]+'</g>'
- const glyph=[orb,p.part?star:moon,card,bell,quill,wrench][p.kind]
+ const glyph=[pumpkin,p.part?star:moon,card,bell,quill,wrench][p.kind]
  return '<svg aria-hidden="true" viewBox="0 0 48 48" stroke="#23162c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+glyph+'</svg>'
 }
 
 export function flight(el,p,size){
- const t=Math.min(1,(p.x-p.origin)/p.range),arc=4*t*(1-t)
+ const t=p.progress??Math.min(1,(p.x-p.origin)/p.range),arc=4*t*(1-t)
  const {kind:k,part}=p
  const start=[.45,.31,.68,.46,.53,.52][k]
  let height=start*(1-t)+.38*t
- if(k===0)height+=arc*.55
+ if(k===0)height+=arc*(.67+.09*p.range)
  if(k===1)height+=[.17,-.09,.03][part]*Math.sin(t*Math.PI*2)
  if(k===2)height+=arc*(((p.count??3)-1)/2-part)*.16
- const angle=[p.age*440,part?p.age*245:-12,(part-((p.count??3)-1)/2)*23+Math.sin(p.age*8)*18,0,-26,p.age*700][k]
+ const angle=[t*360,part?p.age*245:-12,(part-((p.count??3)-1)/2)*23+Math.sin(p.age*8)*18,0,-26,p.age*700][k]
  el.style.setProperty('--trail',colors[k])
  el.style.setProperty('--spin',angle+'deg')
+ if(k===0)el.style.setProperty('--pitch',Math.atan2(2.6*(2*t-1),p.range)+'rad')
  return size*height
 }
 
