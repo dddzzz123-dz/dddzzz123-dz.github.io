@@ -32,7 +32,7 @@
 </style>
 <link rel="stylesheet" href="../garden.css">
 <link rel="stylesheet" href="moon.css?v=portfolio-20261225">
-<link rel="stylesheet" href="letter.css?v=stationery">
+<link rel="stylesheet" href="letter.css?v=seasonal-paper">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
@@ -52,7 +52,7 @@
   const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
   if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=steps')
  }).catch(error=>console.warn(error))
- import('./main.js?v=portfolio-20261225').then(async m=>{
+ import('./main.js?v=seasonal-paper').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)

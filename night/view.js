@@ -15,20 +15,24 @@ const firstSeason=followSeason(async(name,path)=>{
  const seal=document.querySelector('#seal img')
  const letter=document.getElementById('letter')
  letter.classList.remove('stationery')
+ const paper=new Image()
+ paper.src='skins/'+name+'/stationery.png'
+ const stationery=paper.decode().then(()=>{
+  if(document.documentElement.dataset.skin!==name)return
+  letter.style.setProperty('--stationery','url("'+paper.src+'")')
+  letter.classList.add('stationery')
+ }).catch(()=>{}) // A missing illustration leaves the readable plain letter.
  garden=original
  seal.src='letter.png'
  canvas.style.backgroundImage=''
  redrawYard()
- if(!path)return
+ if(!path)return stationery
  const yard=new Image(),envelope=new Image()
  yard.src=path+'sky.png'
  envelope.src=path+'letter.png'
- const paper=name==='christmas'?new Image():null
- if(paper)paper.src=path+'stationery.png'
- try{await Promise.all([yard.decode(),envelope.decode(),paper?.decode().catch(()=>{})])}
+ try{await Promise.all([yard.decode(),envelope.decode(),stationery])}
  catch{return}
  if(document.documentElement.dataset.skin!==name)return
- letter.classList.toggle('stationery',paper?.naturalWidth>0)
  garden=yard
  seal.src=envelope.src
  canvas.style.backgroundImage='url("'+yard.src+'")'

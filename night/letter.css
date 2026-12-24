@@ -55,15 +55,14 @@
  #letter{font-size:15px;line-height:1.3}
 }
 
-/* The ribbon and lower garland keep their proportions when the note grows taller. */
-[data-skin="christmas"] #letter.stationery{
+#letter.stationery{
  container-type:inline-size;width:min(910px,101vw,144svh);padding:0;
  background:none;box-shadow:none;color:#47291c;rotate:0deg;
  filter:drop-shadow(0 8px 12px #0a102966)
 }
 #letter.stationery:after{
- content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
- background:url('skins/christmas/stationery.png') center/100% 100% no-repeat
+ content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:var(--stationery) center/100% 100% no-repeat
 }
 #letter.stationery #ink>span>span{font-weight:400;-webkit-text-stroke:.024em}
 #letter.stationery #letterBody{
@@ -75,10 +74,44 @@
 #letter.stationery #letterActions{margin-top:1.1cqw;padding-bottom:13.54cqw;gap:6cqw}
 #letter.stationery #letterActions button{height:6cqw;font-size:2.4cqw}
 #letter.stationery #letterActions svg{width:1.12em;height:1.12em}
+[data-skin="newyear"] #letter.stationery{color:#fff6de;text-shadow:0 1px 2px #610f0b}
+[data-skin="newyear"] #letter.stationery #ink>span:first-child,
+[data-skin="newyear"] #letter.stationery #letterActions button{color:#ffebac}
+[data-skin="newyear"] #letter.stationery button:focus-visible{outline-color:#ffebac}
+[data-skin="newyear"] #letter.stationery #letterActions svg{filter:drop-shadow(0 1px 1px #660f08)}
+/* Keep the seals and the corner ornaments at their original proportions. */
 @container (width < 660px){
- #letter.stationery:after{
+ [data-skin="christmas"] #letter.stationery:after{
   background:linear-gradient(#f9e9c9,#f9e9c9) center/89% calc(100% - 15cqw) no-repeat;
-  border-image:url('skins/christmas/stationery.png') 288 165 165 fill / 23.08cqw 13.22cqw 13.22cqw stretch
+  border-image:var(--stationery) 288 165 165 fill / 23.08cqw 13.22cqw 13.22cqw stretch
+ }
+ /* The left vine grows from the bottom, the right branch hangs from the top.
+    Stretch only the unprinted band on each side. */
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery:after{
+  background:linear-gradient(var(--paper-tone),var(--paper-tone)) center/89% calc(100% - 15cqw) no-repeat;
+  border-image:var(--stationery) 506 0 254 fill / 40.55cqw 0 20.35cqw stretch;
+  mask-image:linear-gradient(to right,transparent 24%,black 34%)
+ }
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery:before{
+  content:'';position:absolute;inset:0;z-index:-2;border:0;
+  background:linear-gradient(var(--paper-tone),var(--paper-tone)) center/89% calc(100% - 15cqw) no-repeat;
+  border-image:var(--stationery) 280 0 525 fill / 22.44cqw 0 42.07cqw stretch;
+  clip-path:inset(0 57.8% 0 0)
+ }
+ [data-skin="classic"] #letter.stationery{--paper-tone:#f8db9f}
+ [data-skin="newyear"] #letter.stationery{--paper-tone:#bc3626}
+ /* Sample the blank center at a uniform scale, fading into the illustrated margins. */
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterBody:before,
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterBody:after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:var(--stationery) 50% 58% / 320% auto no-repeat;
+  mask-image:linear-gradient(to right,transparent 5%,black 7% 35%,transparent 45%),
+             linear-gradient(transparent 19cqw,black 22cqw calc(100% - 42cqw),transparent calc(100% - 37cqw));
+  mask-composite:intersect
+ }
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterBody:after{
+  mask-image:linear-gradient(to right,transparent 26%,black 36% 93%,transparent 95%),
+             linear-gradient(transparent 39.9cqw,black 41cqw calc(100% - 20cqw),transparent calc(100% - 16cqw))
  }
  #letter.stationery #letterBody{padding-top:24cqw;font-size:clamp(15px,3.65cqw,18px);line-height:1.56}
  #letter.stationery #ink>span:first-child{font-size:1.14em;line-height:1.5}
@@ -94,4 +127,42 @@
  #letter.stationery #letterBody{font-size:clamp(14px,2.8cqw,17px);line-height:1.35}
  #letter.stationery #ink>span+span{margin-top:.3em}
  #letter.stationery #letterActions{margin-top:.5cqw}
+}
+@media (orientation:portrait) and (max-width:500px) and (min-height:500px){
+ #letter.stationery{width:100vw}
+ #letter.stationery #letterBody{
+  padding:26cqw 12.8cqw 0;font-size:16px;line-height:1.8
+ }
+ #letter.stationery #ink>span:first-child{font-size:1.2em}
+ #letter.stationery #ink>span+span{margin-top:clamp(12px,3svh,24px)}
+ #letter.stationery #letterActions{
+  gap:24px;margin-top:clamp(12px,3svh,24px);padding-bottom:15cqw
+ }
+ #letter.stationery #letterActions button{height:48px;font-size:16px}
+ @media(min-width:390px){
+  #letter.stationery #letterBody,#letter.stationery #letterActions button{font-size:17px}
+ }
+ @media(min-width:420px){
+  #letter.stationery #letterBody{font-size:18px}
+ }
+}
+[data-skin="classic"] #letter.stationery #letterBody{padding-top:26.8cqw}
+[data-skin="classic"] #letter.stationery #letterActions{padding-bottom:12.5cqw}
+@container (width < 660px){
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterBody{
+  padding-inline:18cqw
+ }
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterActions{padding-bottom:17cqw}
+ [data-skin="classic"] #letter.stationery #letterActions{padding-bottom:20cqw}
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #ink>span:last-child{margin-inline:-5.4cqw}
+}
+@media (max-height:420px) and (orientation:landscape){
+ #letter.stationery{width:min(96vw,129svh)}
+ #letter.stationery #letterBody{font-size:14px}
+ [data-skin="classic"] #letter.stationery #letterActions{padding-bottom:16cqw}
+}
+@media (max-width:369px) and (orientation:portrait){
+ :is([data-skin="classic"],[data-skin="newyear"]) #letter.stationery #letterBody{font-size:15px}
+ #letter.stationery #letterActions{gap:10px}
+ #letter.stationery #letterActions button{font-size:14px}
 }
