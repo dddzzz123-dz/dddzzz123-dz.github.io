@@ -121,6 +121,7 @@ const art=['east.png','bloom.png','dealer.png','monsters/A1.png','monsters/B1.pn
  img.src=src
  return img.decode()
 })
-export const prepared=Promise.all([ready,...art,$('#letter img').decode()])
+export const assets=[ready,...art,$('#letter img').decode()]
+export const prepared=Promise.all(assets)
  .then(()=>$('#seal img').decode()).then(layout)
 

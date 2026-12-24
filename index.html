@@ -7,12 +7,27 @@
 <title>dddzzz123-dz</title>
 <style>
  html.waiting{background:#101439}
- .waiting body>:not(#boot),html:not(.waiting) #boot{display:none!important}
+ .waiting body>:not(#boot),html:not(.waiting,.delivery) #boot{display:none!important}
  #boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;color:#ffda79}
  #boot i{width:42px;height:42px;border-radius:50%;box-shadow:inset 10px -5px currentColor;animation:moonrise 1.2s ease-in-out infinite alternate}
  @keyframes moonrise{to{transform:translateY(-6px) rotate(-22deg)}}
  @media(prefers-reduced-motion:reduce){#boot i{animation:none}}
  #boot a{color:inherit;font:16px sans-serif}
+ #boot:not(.cart) canvas,#boot.cart i{display:none}
+ #boot.cart{place-content:stretch;place-items:center;background:#101439;z-index:10}
+ #boot.cart a{position:absolute;bottom:10%}
+ #boot canvas{width:min(100%,850px,164svh);aspect-ratio:2;display:block}
+ .delivery #boot{pointer-events:none;animation:dissolve .65s both}
+ .delivery #arrival{z-index:11}
+ .delivery :is(#visitors,#skip){animation:dissolve .65s reverse backwards}
+ .delivery #arrival #seal{animation:unbox .74s ease-out both}
+ @keyframes dissolve{30%{opacity:1}100%{opacity:0}}
+ @keyframes unbox{
+  from{rotate:0deg;transform:translate(var(--launch-x),var(--launch-y)) rotate(11deg) scale(0)}
+  49%{rotate:0deg;transform:translate(0,-18svh) rotate(-14deg) scale(.83)}
+  85%{transform:translate(0,1svh) rotate(1deg) scale(1.02)}
+  to{transform:none}
+ }
 </style>
 <link rel="stylesheet" href="../garden.css">
 <link rel="stylesheet" href="moon.css?v=winter">
@@ -30,15 +45,24 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- import('./main.js?v=stocking').then(m=>m.prepared).then(()=>{
+ const delivery=import('./season.js').then(({seasonAt})=>{
+  const skin=new URLSearchParams(location.search).get('skin')
+  if((skin==='christmas'||(!['classic','newyear'].includes(skin)&&seasonAt(Date.now())==='christmas'))
+   && !matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./christmas-delivery.js')
+ }).catch(error=>console.warn(error))
+ import('./main.js?v=delivery').then(async m=>{
+  const scene=await delivery
+  scene?.track(m.assets)
+  await m.prepared
   clearTimeout(timer)
-  document.documentElement.classList.remove('waiting')
+  if(scene)scene.reveal()
+  else document.documentElement.classList.remove('waiting')
  }).catch(error=>{clearTimeout(timer);console.error(error);retry()})
 </script>
 <link rel="preload" href="letter.png" as="image">
 </head>
 <body>
-<div id="boot" role="status" aria-label="加载中"><i></i><a id="retry" href="" hidden>重新加载</a></div>
+<div id="boot" role="status" aria-label="加载中"><i></i><canvas width="800" height="400" aria-hidden="true"></canvas><a id="retry" href="" hidden>重新加载</a></div>
 <canvas id="yard" aria-hidden="true"></canvas>
 <canvas id="flight" aria-hidden="true"></canvas>
 <canvas id="clouds" aria-hidden="true"></canvas>
