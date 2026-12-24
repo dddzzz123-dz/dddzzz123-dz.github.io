@@ -3,7 +3,7 @@ import {seasonAt} from './season.js'
 
 const root=document.documentElement, boot=document.querySelector('#boot')
 const canvas=boot.querySelector('canvas'), c=canvas.getContext('2d')
-const query=new URLSearchParams(location.search), demo=query.get('preview')==='loading'
+const query=new URLSearchParams(location.search)
 const quiet=matchMedia('(prefers-reduced-motion: reduce)')
 const skin=['classic','christmas','newyear'].includes(query.get('skin'))?query.get('skin'):seasonAt(Date.now())
 const holiday=skin!=='classic', eve=skin==='newyear', xmas=skin==='christmas'
@@ -292,37 +292,40 @@ function sky(t,night){
   firework(98,-142,44,(night-.42)/.68,'#ffa536')
  }
 }
+// Keep a single timeline for cold loads, cached visits and the preview.
+const travel=eve?4.4:6
+const duration=eve?7.5:6.35
 const start=performance.now()
-let frame,target=0,distance=0,last=start,done=0,shown=false,walk=0
+let frame,last=start,elapsed=0,done=0,shown=false,walk=0
 function draw(now){
- const dt=Math.min(.06,(now-last)/1000),elapsed=(now-start)/1000
+ const dt=Math.min(.1,Math.max(0,(now-last)/1000))
  last=now
+ elapsed+=dt
  const still=quiet.matches
  const t=still?0:elapsed
- const rehearsal=demo&&!still
- const goal=rehearsal?Math.min(target,elapsed/(eve?3.65:6)):target
- distance=still?goal:distance+(goal-distance)*(1-Math.exp(-dt*8))
- if(shown&&(!rehearsal||elapsed>=(eve?6.5:6))){
-  if(still||elapsed<.32||document.hidden){remove();return}
+ const progress=clamp(elapsed/travel)
+ const p=still?1:progress*.7+ease(progress)*.3
+ if(shown&&(still||elapsed>=duration)){
+  if(still){remove();return}
   if(!done){
    done=now
+   skip.remove()
    const rect=canvas.getBoundingClientRect()
    root.classList.add('delivery')
    root.classList.remove('waiting')
    const seal=document.querySelector('#seal')
-   root.style.setProperty('--launch-x',rect.width/800*(distance*(eve?432:467)-330)+'px')
+   root.style.setProperty('--launch-x',rect.width/800*(eve?102:137)+'px')
    root.style.setProperty('--launch-y',(rect.top+rect.width/800*185-seal.offsetTop)+'px')
   }
  }
- const end=done?clamp((now-done)/660):0
+ const end=done?clamp((now-done)/820):0
  if(end>=1){remove();return}
- const p=distance+(1-distance)*ease(end*2)
- const night=still?2:rehearsal?elapsed-3.85:done?end*3.3:distance-1
- const moving=!still&&goal-distance>.002&&end<.1
- walk+=dt*(moving?14:2)
+ const night=still?2:(elapsed-travel-.2)*.88
+ const moving=!still&&progress<1
+ walk+=dt*(moving?9.5:2)
  const x=-200+p*(eve?432:467),y=moving?sin(walk*2)*1.3:0
  const box=x-130+sin(walk-.6)*2
- const peek=still?1:ease((t%3.25-.35)*3)*ease((2.85-t%3.25)*3)
+ const peek=still?1:ease((t%3.25-.32)*2)*ease((2.92-t%3.25)*2)
  const pixels=Math.round(800*Math.min(2,devicePixelRatio))
  if(canvas.width!==pixels){
   canvas.width=pixels
@@ -358,14 +361,14 @@ function remove(){
  root.classList.remove('waiting')
  boot.remove()
 }
-export function track(tasks){
- let count=0
- for(const task of tasks)task.then(()=>{target=++count/tasks.length},()=>{})
-}
+const skip=document.createElement('button')
+skip.id='skipDelivery'
+skip.ariaLabel='跳过动画'
+skip.onclick=remove
 export function reveal(){
  shown=true
- target=1
- if(quiet.matches||document.hidden)remove()
+ if(quiet.matches||document.hidden)return remove()
+ if(elapsed<duration)boot.append(skip)
 }
 draw(start)
 boot.classList.add('cart')

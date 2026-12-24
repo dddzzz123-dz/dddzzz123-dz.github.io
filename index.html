@@ -17,10 +17,11 @@
  #boot.cart{place-content:stretch;place-items:center;background:#101439;z-index:10}
  #boot.cart a{position:absolute;bottom:10%}
  #boot canvas{width:min(100%,850px,164svh);aspect-ratio:2;display:block}
- .delivery #boot{pointer-events:none;animation:dissolve .65s both}
+ #skipDelivery{position:absolute;inset:0;width:100%;height:100%;outline-offset:-5px}
+ .delivery #boot{pointer-events:none;animation:dissolve .82s both}
  .delivery #arrival{z-index:11}
- .delivery :is(#visitors,#skip){animation:dissolve .65s reverse backwards}
- .delivery #arrival #seal{animation:unbox .74s ease-out both}
+ .delivery :is(#visitors,#skip){animation:dissolve .82s reverse backwards}
+ .delivery #arrival #seal{animation:unbox .9s ease-out both}
  @keyframes dissolve{30%{opacity:1}100%{opacity:0}}
  @keyframes unbox{
   from{rotate:0deg;transform:translate(var(--launch-x),var(--launch-y)) rotate(11deg) scale(0)}
@@ -48,11 +49,10 @@
  const delivery=import('./season.js').then(({seasonAt})=>{
   const skin=new URLSearchParams(location.search).get('skin')
   const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
-  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js')
+  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=pace')
  }).catch(error=>console.warn(error))
  import('./main.js?v=letter').then(async m=>{
   const scene=await delivery
-  scene?.track(m.assets)
   await m.prepared
   clearTimeout(timer)
   if(scene)scene.reveal()
