@@ -1,9 +1,9 @@
-import {projects} from './projects.js?v=harvest'
+import {projects} from './projects.js?v=portfolio-20261225'
 export const $=s=>document.querySelector(s)
 export const icons=()=>window.lucide.createIcons()
 export const ico=name=>'<i data-lucide="'+name+'"></i>'
 export const categories=[...new Set(projects.map(p=>p.category||'其他'))]
-const list=$('#list'),viewer=$('#viewer'),stage=$('#stage'),tabs=$('#tabs'),ext=$('#external'),info=$('#info'),aside=$('aside')
+const list=$('#list'),viewer=$('#viewer'),stage=$('#stage'),tabs=$('#tabs'),ext=$('#external')
 const parts=p=>p.items||[p]
 let timer
 export function notice(msg){
@@ -41,7 +41,6 @@ export function catalog(single,category){
    if(!single&&items.length>1&&p.title!==cat){
     const h=document.createElement('h4');h.textContent=p.title;rows.append(h)
    }
-   if(single&&p.story){const story=document.createElement('p');story.textContent=p.story;rows.append(story)}
    for(const item of items){
     const row=line(item.title,item.external||!p.items?item.url:null,()=>openWork(p,item),item.desc)
     if(item.zip)row.insertAdjacentHTML('beforeend','<a class="action" title="下载 ZIP" aria-label="下载 ZIP" href="'+item.zip+'">'+ico('download')+'</a>')
@@ -56,13 +55,11 @@ export function catalog(single,category){
  }
  icons();list.showModal();list.scrollTop=0
 }
-function note(on){
- info.setAttribute('aria-expanded',on);aside.hidden=!on
-}
 export function openWork(p,item=parts(p)[0]){
  if(parts(p).every(i=>i.external))return catalog(p)
  if(!p.items){window.open(item.url,'_blank','noopener');return}
  const url=new URL(item.url,document.baseURI)
+ if(item.live)url.searchParams.set('v',String(Date.now()))
  ext.href=url.href;tabs.replaceChildren()
  for(const it of parts(p)){
   const b=document.createElement(it.external?'a':'button')
@@ -71,7 +68,6 @@ export function openWork(p,item=parts(p)[0]){
   else{b.setAttribute('aria-pressed',it===item);b.onclick=()=>{if(it!==item)openWork(p,it)}}
   tabs.append(b)
  }
- note(false);info.hidden=!p.story;aside.textContent=p.story||''
  const frame=document.createElement('iframe')
  stage.setAttribute('aria-busy','true')
  frame.onload=()=>{if(frame.parentNode===stage)stage.removeAttribute('aria-busy')}
@@ -81,7 +77,6 @@ export function openWork(p,item=parts(p)[0]){
  tabs.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
  icons()
 }
-info.onclick=()=>note(aside.hidden)
 viewer.onclose=()=>stage.replaceChildren()
 $('#catalog').onclick=()=>catalog()
 $('#mail').onclick=()=>copy('daisyblue6600@gmail.com')
