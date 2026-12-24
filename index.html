@@ -31,7 +31,7 @@
  }
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=letter">
+<link rel="stylesheet" href="moon.css?v=portfolio-20261225">
 <link rel="stylesheet" href="letter.css?v=stationery">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="preload" href="sky.png" as="image">
@@ -52,7 +52,7 @@
   const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
   if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=steps')
  }).catch(error=>console.warn(error))
- import('./main.js?v=stationery').then(async m=>{
+ import('./main.js?v=portfolio-20261225').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)
@@ -90,29 +90,28 @@
  <button id="mail" class="wood" aria-label="复制邮箱"><i data-lucide="mail"></i></button>
  <button id="play" class="wood" aria-label="战斗"><i data-lucide="swords"></i></button>
  <button id="catalog" class="wood" aria-label="全部作品"><i data-lucide="book-open"></i></button>
- <button class="wood music-toggle" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
+ <button class="wood music-toggle" aria-label="音乐" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
 </footer>
 <audio id="grasswalk" preload="metadata" loop src="./grasswalk.mp3"></audio>
-<section id="music" aria-label="音乐与音效" hidden>
+<section id="music" aria-labelledby="musicHeading" data-scene="home" hidden>
+ <div class="music-head"><strong id="musicHeading">音乐</strong>
+  <button id="foldMusic" title="收起播放器" aria-label="收起播放器"><i data-lucide="chevron-down"></i></button>
+ </div>
  <div class="music-tools">
+  <button id="playMusic" type="button" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><i data-lucide="play"></i></button>
   <select id="track" aria-label="选择曲目">
    <option value="watch">圣诞夜巡</option>
    <option value="grasswalk" selected>Grasswalk (In-Game)</option>
-   <option value="1549916388">Grasswalk · Bandcamp</option>
-   <option value="2520396159">Crazy Dave (Intro Theme)</option>
-   <option value="1851008476">Choose Your Seeds</option>
-   <option value="789272966">Zen Garden</option>
-   <option value="2979589477">Loonboon</option>
    <option value="garden">原创配乐</option>
-   <option value="off">关闭配乐</option>
   </select>
-  <button id="sound" aria-label="关闭操作与打击音效" aria-pressed="true"></button>
-  <button id="insects" aria-label="关闭昆虫声" aria-pressed="true"></button>
-  <a href="https://laurashigihara.bandcamp.com/album/plants-vs-zombies-soundtrack" target="_blank" rel="noopener noreferrer" title="在 Bandcamp 打开原声专辑" aria-label="在 Bandcamp 打开原声专辑"><i data-lucide="external-link"></i></a>
   <button id="stopMusic" title="停止音乐" aria-label="停止音乐"><i data-lucide="square"></i></button>
-  <button id="foldMusic" title="收起播放器" aria-label="收起播放器"><i data-lucide="chevron-down"></i></button>
  </div>
- <div id="bandcamp" hidden></div>
+ <div class="music-effects">
+  <label class="music-effect"><button id="sound" aria-label="关闭操作音效" aria-pressed="true"></button><span id="soundLabel">操作音效</span></label>
+  <label class="music-effect" id="insectControl" hidden><button id="insects" aria-label="关闭昆虫声" aria-pressed="true"></button><span>昆虫声</span></label>
+  <a class="music-source" href="https://laurashigihara.bandcamp.com/album/plants-vs-zombies-soundtrack" target="_blank" rel="noopener noreferrer" title="在 Bandcamp 打开原声专辑">更多原声 <i data-lucide="external-link"></i></a>
+ </div>
+ <div id="musicStatus" role="status" hidden></div>
 </section>
 <section id="combat" hidden aria-label="战斗">
  <button class="wood music-toggle" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
@@ -179,11 +178,9 @@
   <div class="bar">
     <button data-close aria-label="返回" title="返回"><i data-lucide="arrow-left"></i></button>
     <div id="tabs"></div>
-    <button id="info" title="为什么做这个" aria-label="为什么做这个" aria-expanded="false"><i data-lucide="info"></i></button>
     <button data-expand aria-label="全屏" title="全屏"><i data-lucide="maximize-2"></i><i data-lucide="minimize-2"></i></button>
     <a id="external" title="新窗口打开" aria-label="新窗口打开" target="_blank" rel="noopener"><i data-lucide="arrow-up-right"></i></a>
   </div>
-  <aside hidden></aside>
   <div id="stage"></div>
 </dialog>
 <output role="status" hidden></output>
