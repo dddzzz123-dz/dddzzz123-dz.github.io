@@ -66,18 +66,16 @@ function draw(){
 }
 $('#next').onclick=()=>{page=(page+1)%pages;draw()}
 $('#prev').onclick=()=>{page=(page+pages-1)%pages;draw()}
-const arrival=$('#arrival'),letter=$('#letter'),seal=$('#seal')
+const arrival=$('#arrival'),seal=$('#seal')
 // A refresh opens the sealed letter again, even if the previous page was in battle.
 if(history.state?.defending)history.replaceState(null,'')
-let countdown,timer
+let timer
 function garden(){
- clearTimeout(countdown)
  arrival.hidden=true;game=null;endMusic()
  $('footer').hidden=false;draw()
 }
 function play(){
  if(game)return
- clearTimeout(countdown)
  arrival.hidden=true;$('#pages').hidden=true
  game=start(()=>{
   garden()
@@ -85,28 +83,30 @@ function play(){
   $('#play').focus({preventScroll:true})
  })
 }
-function enter(){
+function enterBattle(){
  unlockEffects();beginMusic()
  history.pushState({defending:true},'')
+ play()
 }
 seal.onclick=()=>{
- enter()
- seal.hidden=true;letter.hidden=false;letter.focus({preventScroll:true})
- countdown=setTimeout(play,5200)
+ seal.hidden=true
+ $('#skip').hidden=true
+ $('#invitation').hidden=false
+ $('#letterHome').focus({preventScroll:true})
 }
-letter.onclick=play
-$('#skip').onclick=()=>{
+function goHome(){
  unlockEffects();garden()
  if(history.state?.defending)history.back()
 }
-$('#play').onclick=()=>{enter();play()}
+$('#skip').onclick=$('#letterHome').onclick=goHome
+$('#play').onclick=$('#letterFight').onclick=enterBattle
 window.addEventListener('popstate',()=>{
  if(game)game.exit()
  else if(!arrival.hidden)garden()
  else if(history.state?.defending)play()
 })
 document.addEventListener('keydown',e=>{
- if(!arrival.hidden&&e.key==='Escape')$('#skip').click()
+ if(!arrival.hidden&&e.key==='Escape')goHome()
 })
 function layout(){
  if(!arrival.hidden)render()

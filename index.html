@@ -30,7 +30,7 @@
  }
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=winter">
+<link rel="stylesheet" href="moon.css?v=letter">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
@@ -47,10 +47,10 @@
  const timer=setTimeout(retry,15000)
  const delivery=import('./season.js').then(({seasonAt})=>{
   const skin=new URLSearchParams(location.search).get('skin')
-  if((skin==='christmas'||(!['classic','newyear'].includes(skin)&&seasonAt(Date.now())==='christmas'))
-   && !matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./christmas-delivery.js')
+  const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
+  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js')
  }).catch(error=>console.warn(error))
- import('./main.js?v=delivery').then(async m=>{
+ import('./main.js?v=letter').then(async m=>{
   const scene=await delivery
   scene?.track(m.assets)
   await m.prepared
@@ -69,17 +69,21 @@
 <main aria-label="作品"></main>
 <section id="arrival" aria-label="来自后院的信">
  <div id="visitors" aria-hidden="true"><i></i><i></i><i></i></div>
- <button id="seal" aria-label="拆开来信，进入守院挑战"><img src="letter.png" alt=""></button>
- <button id="letter" hidden aria-label="月眼密信，进入守院挑战">
-  <img src="cipher.svg" alt="">
- </button>
+ <button id="seal" aria-label="拆开来信" aria-controls="invitation"><img src="letter.png" alt=""></button>
+ <div id="invitation" hidden>
+  <div id="letter"><img src="cipher.svg" alt="月眼密信"></div>
+  <div id="letterActions">
+   <button id="letterHome" aria-label="主页"><i data-lucide="house"></i></button>
+   <button id="letterFight" aria-label="战斗"><i data-lucide="swords"></i></button>
+  </div>
+ </div>
  <button id="skip" class="wood" aria-label="直接看作品" title="直接看作品"><i data-lucide="skip-forward"></i></button>
 </section>
 <nav id="pages" hidden><button class="wood" id="prev" aria-label="上一块地"><i data-lucide="chevron-left"></i></button><span></span><button id="next" class="wood" aria-label="下一块地"><i data-lucide="chevron-right"></i></button></nav>
 <footer hidden>
  <a id="github" class="wood" target="_blank" rel="noopener" aria-label="GitHub · dddzzz123-dz" href="https://github.com/dddzzz123-dz"><i data-lucide="github"></i></a>
  <button id="mail" class="wood" aria-label="复制邮箱"><i data-lucide="mail"></i></button>
- <button id="play" class="wood" aria-label="守住后院"><i data-lucide="swords"></i></button>
+ <button id="play" class="wood" aria-label="战斗"><i data-lucide="swords"></i></button>
  <button id="catalog" class="wood" aria-label="全部作品"><i data-lucide="book-open"></i></button>
  <button class="wood music-toggle" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
 </footer>
@@ -104,7 +108,7 @@
  </div>
  <div id="bandcamp" hidden></div>
 </section>
-<section id="combat" hidden aria-label="守住后院">
+<section id="combat" hidden aria-label="战斗">
  <button class="wood music-toggle" title="音乐与音效" aria-label="音乐与音效" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
  <button id="backGarden" class="wood" aria-label="回到作品花园" title="回到作品花园"><i data-lucide="arrow-left"></i></button>
  <div id="stats"><span id="lives"></span><span id="wave"></span><button class="wood" id="pause" title="暂停" aria-label="暂停"><i data-lucide="pause"></i></button></div>
