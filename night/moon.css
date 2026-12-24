@@ -142,7 +142,21 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 .music-tools :is(a,button):hover{background:#453245}
 .music-tools svg{width:20px;height:20px}
 .music-tools button[aria-pressed=false]{color:#dcafa1}
-#bandcamp,#bandcamp iframe{display:block;position:static;width:100%;height:42px;border:none;background:white}
+.music-head{display:flex;align-items:center;justify-content:space-between;padding:0 3px;gap:8px}
+.music-head strong{font-size:14px;letter-spacing:.06em}
+#foldMusic,.music-effects button{width:34px;height:34px;border-radius:4px}
+#foldMusic svg,.music-effects svg{width:18px;height:18px}
+#foldMusic:hover,.music-effects button:hover{background:#453245}
+#playMusic{background:#bfa36d;color:#20182e;flex:none}
+#playMusic:hover{background:#f8d985}
+#stopMusic{flex:none}
+.music-effects{display:flex;align-items:center;gap:7px;border-top:1px solid #c49c6040;padding-top:3px;flex-wrap:wrap;font-size:12px}
+.music-effect{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.music-effect button[aria-pressed=false]{color:#dcafa1}
+.music-source{display:flex;align-items:center;gap:3px;margin-left:auto;color:#e8c589;text-decoration:none;white-space:nowrap}
+.music-source svg{width:14px;height:14px}
+#musicStatus{display:block;position:static;background:none;border:0;box-shadow:none;color:#ffc1ae;font-size:12px;padding:3px 4px;transform:none;margin:0;text-align:left}
+@media(max-width:360px){.music-effects{gap:4px}.music-effect{font-size:11px}.music-source{font-size:11px}}
 @media(max-height:550px){
  #music{bottom:66px}
  .battle~#music{top:5px;left:calc(2% + 50px);width:min(418px,calc(96% - 274px))}
