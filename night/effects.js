@@ -14,7 +14,8 @@ function toggle(button,name,icon,muted){
  let enabled=true
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
  function label(){
-  button.title=(enabled?'关闭':'打开')+name
+  const currentName=button===sound&&document.getElementById('combat').hidden?'操作音效':name
+  button.title=(enabled?'关闭':'打开')+currentName
   button.setAttribute('aria-label',button.title)
   button.setAttribute('aria-pressed',enabled)
   button.innerHTML='<i data-lucide="'+(enabled?icon:muted)+'"></i>'
