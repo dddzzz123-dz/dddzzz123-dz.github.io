@@ -1,12 +1,12 @@
 // Movement and ranges use tile units, independent of perspective and pixel density.
 const crop=12
 export const plants=[
- {name:'南瓜屋',effect:'防御 · 320 生命',role:'shield',cost:25,hp:320},
+ {name:'南瓜屋',effect:'防御 · 双生对地',role:'shield',cost:25,hp:320},
  {name:'奶蛋',effect:`每 6 秒产 ${crop} 月光`,role:'moon',cost:40,power:1,delay:2.4,hp:45,speed:4.5,burst:3},
  {name:'奶蛙',effect:'三连发 · 范围溅射',role:'layers',cost:55,power:5,delay:1.45,hp:55,speed:4.8,burst:3},
  {name:'风铃',effect:'减速 45% · 持续 2 秒',role:'snowflake',cost:30,power:5,delay:1.25,hp:55,speed:4},
  {name:'鸢尾',effect:'整行穿透',role:'move-right',cost:45,power:10,delay:1.17,hp:50,speed:5},
- {name:'仙人掌',effect:'单体速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6}
+ {name:'仙人掌',effect:'优先对空 · 速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6}
 ]
 export const unlockWave=3
 function manaLimit(waveNumber){
@@ -40,6 +40,49 @@ const bugs=[
  {hp:40,speed:.118,damage:13},
  {hp:210,speed:.057,damage:24}
 ]
+// Art pairs: phone / scissors, express mail / storm, safe / examiner.
+function advance(b,s,dt){
+ if(s.cold>0)return
+ const speed=bugs[b.kind].speed*b.pace*(s.cols-1)*(b.deepSlow>0 ? .4 : b.slow>0 ? .55 : 1)
+ b.action=Math.max(0,b.action-dt)
+ b.wait=Math.max(0,b.wait-dt)
+ if(b.kind===1){
+  // Flyers never acquire a ground blocker. A cloud discharges only once.
+  if(b.variant&&!b.spent){
+   const below=s.units.find(u=>u.y===b.y&&Math.abs(u.x-b.x)<.28)
+   if(below){
+    below.hp-=12;b.spent=true;b.action=.24
+   }
+  }
+  b.x-=speed*dt
+  return
+ }
+ const front=s.units.find(u=>u.y===b.y&&b.x>=u.x-.1&&b.x-u.x<=.56)
+ b.blocker=front?.id
+ if(front){
+  if(!b.variant){front.hp-=b.bite*dt;return}
+  if(b.wait>0)return
+  if(b.kind===0){
+   // Scissors cut thick skins more effectively, without one-shotting seedlings.
+   const shell=front.kind===0||front.graft===0
+   front.hp-=b.bite*(shell?1.45:1)
+   b.wait=1;b.action=.2
+  }else{
+   // The examiner's stamp can catch the plant immediately behind a wall.
+   front.hp-=b.bite*1.4
+   const rear=s.units.find(u=>u.y===b.y&&u.x===front.x-1)
+   if(rear)rear.hp-=8
+   b.wait=1.45;b.action=.3
+  }
+  return
+ }
+ if(b.kind===0&&!b.variant&&!b.spent&&b.x<4.8){
+  b.spent=true;b.action=1.6
+ }
+ // A glance at the phone, then a short catch-up sprint.
+ const rush=b.kind===0&&!b.variant&&b.action>0
+ b.x-=speed*dt*(rush?(b.action>1?0:1.7):1)
+}
 // [seconds from start of wave, lane, species]
 const opening=[
  [[0,1,0],[6,3,0],[12,0,0],[19,2,0],[23,1,1]],
@@ -86,7 +129,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   }else{
    // Planting under a visitor brings it into contact, including the rear half of the tile.
    for(const b of s.bugs){
-    if(b.y===y&&Math.round(b.x)===x)b.x=Math.max(b.x,x+.45)
+    if(b.kind!==1&&b.y===y&&Math.round(b.x)===x)b.x=Math.max(b.x,x+.45)
    }
    const stats=traits(kind)
    s.units.push({id:id++,kind,x,y,...stats,hp:stats.max,next:0,burst:0,kick:0,harvest:0})
@@ -126,12 +169,15 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    const [,y,kind]=wave[index++],type=bugs[kind]
    const level=Math.max(0,s.wave-2)
    const growth=1+.13*Math.min(6,level)+.06*Math.max(0,level-6)
-   const hp=Math.round(type.hp*growth*((s.wave+1)%5===0&&kind===2?1.24:1))
+   // Keep the first twenty waves unchanged by the late airborne escalation.
+   const altitude=kind===1?Math.min(10,Math.max(0,s.wave-19)):0
+   const hp=Math.round(type.hp*growth*(1+.06*altitude)*((s.wave+1)%5===0&&kind===2?1.24:1))
    events.bugCall?.(kind)
    // Visual rotation must not consume gameplay RNG or depend on projectile IDs.
    const variant=kind===2 ? Number((s.wave+1)%5===0)
     : s.wave>=2+kind ? ++appearances[kind]%2 : 0
-   s.bugs.push({id:id++,x:cols-.55,y,kind,variant,hp,max:hp,slow:0,flash:0,pace:1+Math.min(.35,.028*level),bite:type.damage*(1+level*.035)})
+   const pace=(1+Math.min(.35,.028*level))*(kind===1&&variant ? .8 : 1+.025*altitude)
+   s.bugs.push({id:id++,x:cols-.55,y,kind,variant,hp,max:hp,slow:0,flash:0,pace,action:0,wait:0,bite:type.damage*(1+level*.035)})
   }
   // Fusions grow with the midgame. Enemy strength keeps rising beyond the cap.
   const fusionBoost=1+Math.min(.85,Math.max(0,s.wave-4)*.045)
@@ -151,8 +197,12 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    u.next-=dt
    if(u.next>0)continue
    let enemy
+   const antiAir=u.kind===5||u.graft===5
    for(const b of s.bugs){
-    if(b.y===u.y&&b.x>=u.x-.12&&(!enemy||b.x<enemy.x))enemy=b
+    if(b.y!==u.y||b.x<u.x-.12||(u.shot===0&&b.kind===1))continue
+    if(antiAir&&enemy&&(enemy.kind===1)!==(b.kind===1)){
+     if(b.kind===1)enemy=b
+    }else if(!enemy||b.x<enemy.x)enemy=b
    }
    if(!enemy&&!u.burst)continue
    const count=u.volley
@@ -163,7 +213,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    const range=Math.max(.6,(enemy?.x??cols)-u.x)
    s.shots.push({id:id++,x:u.x+.2,y:u.y,origin:u.x,kind:u.shot,part,count,age:0,
     slow:u.slow,pierce:u.pierce,splash:u.splash,power:u.power*(u.graft==null?1:fusionBoost),
-    range,struck:new Set(),target:u.shot===0?enemy:null})
+    range,struck:new Set(),target:u.shot===0?enemy:null,air:antiAir&&enemy?.kind===1})
   }
   for(const p of s.shots){
    const from=p.x
@@ -175,13 +225,14 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
     if(p.progress<1)continue
     p.hit=true
     for(const b of s.bugs){
-     if(b.y===p.y&&b.hp>0&&Math.abs(b.x-p.x)<=1.32)strike(p,b)
+     if(b.kind!==1&&b.y===p.y&&b.hp>0&&Math.abs(b.x-p.x)<=1.32)strike(p,b)
     }
     continue
    }
    p.x+=dt*plants[p.kind].speed
    // A piercing nib may touch the same target over several frames.
    for(const target of s.bugs){
+    if(p.air&&target.kind!==1)continue
     if(target.hp<=0||target.y!==p.y||p.struck.has(target.id)||target.x<from-.32||target.x>p.x+.26)continue
     for(const b of s.bugs){
      if(b!==target&&(!p.splash||b.y!==p.y||Math.abs(b.x-target.x)>1.32))continue
@@ -197,11 +248,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    if(b.hp<=0){s.kills++;addMana(2);continue}
    b.flash-=dt;b.slow-=dt
    if(b.deepSlow>0)b.deepSlow-=dt
-   const block=s.units.find(u=>u.y===b.y&&b.x>=u.x-.1&&b.x-u.x<=.56)
-   b.blocker=block?.id
-   if(s.cold>0)continue
-   if(block)block.hp-=b.bite*dt
-   else b.x-=bugs[b.kind].speed*b.pace*(cols-1)*dt*(b.deepSlow>0 ? .4 : b.slow>0 ? .55 : 1)
+   advance(b,s,dt)
    if(b.x<-.4){b.passed=true;s.lives=Math.max(0,s.lives-1)}
   }
   s.bugs=s.bugs.filter(b=>b.hp>0&&!b.passed)
@@ -216,7 +263,8 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   }
  }
  function strike(p,b){
-  b.hp-=p.power;b.flash=.12;b.hitKind=p.kind;b.hitId=p.id
+  const armored=b.kind===2&&!b.variant&&p.kind===0
+  b.hp-=p.power*(armored ? .65 : 1);b.flash=.12;b.hitKind=p.kind;b.hitId=p.id
   events.hit?.(p.kind,b.kind,b.hp<=0)
   if(p.slow){
    b.slow=Math.max(b.slow,p.slow)

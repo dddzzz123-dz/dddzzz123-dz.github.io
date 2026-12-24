@@ -1,12 +1,35 @@
 import {PerspectiveCamera,Vector3} from '../plots/lib/three.module.min.js'
 
-const garden=new Image()
-garden.src='sky.png'
-export const ready=garden.decode()
+import {followSeason} from './season.js'
+
+const original=new Image()
+original.src='sky.png'
+let garden=original
 const canvas=document.getElementById('yard')
 const c=canvas.getContext('2d')
 let cells=[],W,H,scale,sky,compactBattle
 const phone=()=>innerHeight>innerWidth*1.12
+
+// A midnight change only repaints the scenery, never the running game.
+const firstSeason=followSeason(async(name,path)=>{
+ const seal=document.querySelector('#seal img')
+ garden=original
+ seal.src='letter.png'
+ canvas.style.backgroundImage=''
+ redrawYard()
+ if(!path)return
+ const yard=new Image(),envelope=new Image()
+ yard.src=path+'sky.png'
+ envelope.src=path+'letter.png'
+ try{await Promise.all([yard.decode(),envelope.decode()])}
+ catch{return}
+ if(document.documentElement.dataset.skin!==name)return
+ garden=yard
+ seal.src=envelope.src
+ canvas.style.backgroundImage='url("'+yard.src+'")'
+ redrawYard()
+})
+export const ready=Promise.all([original.decode(),firstSeason])
 
 // Rearrange the view, not the addresses used by saved gardens.
 function positions(portrait){

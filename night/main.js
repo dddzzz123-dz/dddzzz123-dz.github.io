@@ -1,14 +1,14 @@
 import {projects} from '../plots/projects.js?v=harvest'
 import {arrange,capacity} from '../plots/layout.js'
-import {render,ready} from './view.js?v=restore'
-import {flower} from './flora.js?v=jade'
+import {render,ready} from './view.js?v=winter'
+import {flower} from './flora.js?v=stocking'
 import {$,icons,openWork} from '../plots/works.js?v=harvest'
 import {flit} from './motion.js?v=feedback'
 import {chime,unlockEffects} from './effects.js?v=harvest'
-import {start} from './watch.js?v=harvest'
+import {start} from './watch.js?v=stocking'
 import {beginMusic,endMusic} from './music.js?v=twins'
 import {flourish} from './flourish.js?v=harvest'
-import './weather.js?v=2'
+import './weather.js?v=winter'
 
 const main=$('main')
 const labels={2:'奶蛙爱打牌',3:'选课网站',4:'复习网站'}
@@ -121,5 +121,6 @@ const art=['east.png','bloom.png','dealer.png','monsters/A1.png','monsters/B1.pn
  img.src=src
  return img.decode()
 })
-export const prepared=Promise.all([ready,...art,$('#seal img').decode(),$('#letter img').decode()]).then(layout)
+export const prepared=Promise.all([ready,...art,$('#letter img').decode()])
+ .then(()=>$('#seal img').decode()).then(layout)
 

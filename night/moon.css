@@ -2,6 +2,12 @@
 :root{--ink:#211827;--cream:#fff1bc;--brass:#f0c67b;--paper:#ffedc1}
 body{background:#101439;font-family:'Microsoft YaHei',sans-serif;color:var(--ink)}
 #yard{background:url('sky.png') left center/100% 100% no-repeat}
+[data-skin="christmas"] :is(footer,#combat) .wood:not([aria-pressed=true]):not(#freeze){
+ background:linear-gradient(#933142,#642130);box-shadow:inset 0 3px #fff3d6,inset 0 -4px #471727,0 3px 0 #0a0917}
+[data-skin="christmas"] #letter:before{border-color:#316049}
+[data-skin="newyear"] :is(footer,#combat) .wood:not([aria-pressed=true]):not(#freeze){
+ background:linear-gradient(#32498a,#1a2351);box-shadow:inset 0 0 0 1px #ffdd93,inset 0 -5px #161937,0 3px 0 #0a0917}
+[data-skin="newyear"] #letter:before{border-color:#333469}
 main,#flight{position:fixed;inset:0;width:100%;height:100%;display:block;isolation:isolate}
 main{z-index:1}
 #flight{pointer-events:none;z-index:2}
@@ -219,6 +225,13 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 @media(prefers-reduced-motion:reduce){.bug i{background-image:var(--still)}}
 .bug.chilled i{filter:brightness(1.35) hue-rotate(173deg) drop-shadow(0 0 5px #81faff)}
 .bug.flash i{filter:brightness(2.3)}
+.bug.acting.kind1 i:after{content:'';position:absolute;top:78%;left:31%;width:34%;height:74%;background:#fff38f;clip-path:polygon(53% 0,97% 0,61% 36%,88% 36%,8% 100%,32% 52%,5% 52%)}
+@media(prefers-reduced-motion:no-preference){
+ .bug.acting.kind0:not(.alternate) i{animation:windup 1.6s both}
+ .bug.acting.alternate:not(.kind1) i{animation:chop .2s ease-out}
+ @keyframes windup{0%,36%{transform:rotate(9deg)}45%,96%{transform:rotate(-12deg)}}
+ @keyframes chop{45%{transform:translate(-13%,6%) rotate(-13deg)}}
+}
 .hurt:after{content:'';position:absolute;left:23%;top:-6%;width:54%;height:4px;background:linear-gradient(to right,var(--hp-color,#ffd060) var(--hp),#2a1724 var(--hp));box-shadow:0 0 0 1px #251626;border-radius:3px}
 .guard{--hp-color:#97e55a}
 .shot{translate:-50% -50%}

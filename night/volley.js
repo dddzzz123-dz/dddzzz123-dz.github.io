@@ -21,7 +21,7 @@ export function flight(el,p,size){
  const t=p.progress??Math.min(1,(p.x-p.origin)/p.range),arc=4*t*(1-t)
  const {kind:k,part}=p
  const start=[.45,.31,.68,.46,.53,.52][k]
- let height=start*(1-t)+.38*t
+ let height=start*(1-t)+(p.air ? .65 : .38)*t
  if(k===0)height+=arc*(.67+.09*p.range)
  if(k===1)height+=[.17,-.09,.03][part]*Math.sin(t*Math.PI*2)
  if(k===2)height+=arc*(((p.count??3)-1)/2-part)*.16

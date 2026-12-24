@@ -20,7 +20,9 @@ function sceneLayers(){
  const images=new Map()
  const actors=[...document.querySelectorAll('main.battle .guard,main.battle .bug')]
  return actors.sort((a,b)=>a.style.zIndex-b.style.zIndex).map(actor=>{
-  const part=actor.querySelector('.sprite')||actor.querySelector('i')
+  const stride=actor.querySelector('.stride')
+  const part=stride&&getComputedStyle(stride).backgroundImage!=='none'
+   ? stride : actor.querySelector('.sprite')||actor.querySelector('i')
   const style=getComputedStyle(part)
   const src=style.backgroundImage.match(/^url\(["']?(.+?)["']?\)$/)?.[1]
   if(!images.has(src))images.set(src,image(src))

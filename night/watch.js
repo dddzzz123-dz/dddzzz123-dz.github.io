@@ -1,14 +1,14 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=harvest'
-import {monster,sizes} from './monsters.js'
+import {round,plants,canGraft,unlockWave} from './round.js?v=winter'
+import {monster,sizes} from './monsters.js?v=stocking'
 import {beginMusic,pauseLoop} from './music.js?v=twins'
-import {projectile,flight,impact} from './volley.js?v=harvest'
-import {flower,hybridName} from './flora.js?v=jade'
-import {render,redrawYard} from './view.js?v=restore'
+import {projectile,flight,impact} from './volley.js?v=winter'
+import {flower,hybridName} from './flora.js?v=stocking'
+import {render,redrawYard} from './view.js?v=winter'
 import {flit} from './motion.js?v=feedback'
 import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=harvest'
 import {$,icons} from '../plots/works.js?v=harvest'
 
-import {shareRun} from './share.js?v=visitors'
+import {shareRun} from './share.js?v=stocking'
 import {reviveReel} from './reel.js?v=harvest'
 
 export function start(back){
@@ -112,7 +112,7 @@ export function start(back){
     if(!model.plant(x,y,selected))return note(s.mana<plants[selected].cost?'月光不足':'这格被占了')
     if(base){
      const effect=base.kind===selected
-      ? ['640 生命 · 南瓜炮','每 6 秒产 24 月光','五连发溅射','减速 60% · 3 秒','双倍穿透伤害','双倍射速'][selected]
+      ? ['640 生命 · 对地炮击','每 6 秒产 24 月光','五连发溅射','减速 60% · 3 秒','双倍穿透伤害','双倍射速'][selected]
       : [base.kind,selected].map(k=>['防御','产月光','溅射','减速','穿透','速射'][k]).join(' + ')
      note(hybridName(base.kind,selected)+' · '+effect)
     }
@@ -128,7 +128,10 @@ export function start(back){
   let el=actors.get(id)
   if(!el){
    el=document.createElement('div');el.className=role+' kind'+kind
-   if(role==='bug')el.append(monster(kind,entity.variant))
+   if(role==='bug'){
+    el.append(monster(kind,entity.variant))
+    if(entity.variant)el.classList.add('alternate')
+   }
    if(role==='shot')el.innerHTML=projectile(entity)
    actors.set(id,el);main.append(el)
   }
@@ -176,6 +179,7 @@ export function start(back){
    el.onclick=blocker?blocker.onclick:null
    el.classList.toggle('chilled',s.cold>0||entity.slow>0)
    el.classList.toggle('frozen',s.cold>0)
+   el.classList.toggle('acting',entity.action>0&&s.cold<=0)
    el.classList.toggle('flash',entity.flash>0)
   }
  }

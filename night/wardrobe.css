@@ -1,0 +1,30 @@
+.stride,.trim{display:none;pointer-events:none}
+[data-skin=christmas] .trim{
+ display:block;position:absolute;aspect-ratio:1.2;width:var(--aw);
+ left:calc(var(--ax) + var(--dx,0%));top:calc(var(--ay) + var(--dy,0%));
+ transform-origin:50% var(--base);translate:-50% calc(-1 * var(--base));
+ rotate:var(--tilt);scale:var(--facing) 1
+}
+.sprite .trim svg,.stride .trim svg{display:block;width:100%;height:100%;overflow:visible;stroke-width:3.6}
+[data-skin=christmas] .bug i{position:relative;background-image:var(--still)}
+[data-skin=christmas] .bug .stride{display:block;position:absolute;inset:0}
+[data-skin=christmas] .bug.biting{clip-path:ellipse(49% 64% at 50% 35%)}
+@media(prefers-reduced-motion:no-preference){
+ .trim .bell{transform-origin:60px 76px}
+ .trim .charm{transform-origin:62px 38px}
+ [data-skin=christmas] .trim :is(.bell,.charm){rotate:calc(-1 * var(--tilt));transition:rotate .55s cubic-bezier(.23,1.95,.45,1)}
+ [data-skin=christmas] :is(.guard.firing,.spec.pointed,.spec:focus-visible) :is(.bell,.charm){rotate:-24deg;transition-duration:.1s}
+ [data-skin=christmas] .bug i{background-image:none}
+ [data-skin=christmas] .bug .stride{
+  background:var(--frames,var(--still)) 0 0 /var(--frame-size,contain) no-repeat;
+  animation:var(--cycle,none)
+ }
+ [data-skin=christmas] .trim .fold{transform-origin:60px 72px;animation:tip 2.3s ease-in-out infinite;transition:rotate .42s cubic-bezier(.3,1.8,.5,1)}
+ [data-skin=christmas] .trim .puff{transform-origin:22px 49px;animation:pom 2.3s .12s ease-in-out infinite;transition:rotate .5s .05s cubic-bezier(.3,1.8,.5,1)}
+ [data-skin=christmas] .stride :is(.fold,.puff){animation-duration:var(--step)}
+ :is(.guard.firing,.spec.pointed,.bug.acting,.bug.flash) .fold{rotate:10deg;transition-duration:.1s}
+ :is(.guard.firing,.spec.pointed,.bug.acting,.bug.flash) .puff{rotate:24deg;transition-duration:.11s}
+ [data-skin=christmas] .bug.frozen :is(.stride,.fold,.puff),[data-skin=christmas] body:has(#score[open]) :is(.stride,.fold,.puff,.sprite){animation-play-state:paused}
+}
+@keyframes tip{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes pom{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
