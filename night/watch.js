@@ -1,15 +1,15 @@
 import {round,plants,canGraft,unlockWave} from './round.js?v=winter'
 import {monster,sizes} from './monsters.js?v=stocking'
-import {beginMusic,pauseLoop} from './music.js?v=invitation'
+import {beginMusic,pauseLoop} from './music.js?v=portfolio-20261225'
 import {projectile,flight,impact} from './volley.js?v=winter'
 import {flower,hybridName} from './flora.js?v=stocking'
 import {render,redrawYard} from './view.js?v=stationery'
 import {flit} from './motion.js?v=feedback'
-import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=harvest'
-import {$,icons} from '../plots/works.js?v=harvest'
+import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=portfolio-20261225'
+import {$,icons} from '../plots/works.js?v=portfolio-20261225'
 
 import {shareRun} from './share.js?v=stocking'
-import {reviveReel} from './reel.js?v=harvest'
+import {reviveReel} from './reel.js?v=portfolio-20261225'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
