@@ -1,9 +1,9 @@
 import {round,plants,canGraft,unlockWave} from './round.js?v=winter'
 import {monster,sizes} from './monsters.js?v=stocking'
-import {beginMusic,pauseLoop} from './music.js?v=twins'
+import {beginMusic,pauseLoop} from './music.js?v=invitation'
 import {projectile,flight,impact} from './volley.js?v=winter'
 import {flower,hybridName} from './flora.js?v=stocking'
-import {render,redrawYard} from './view.js?v=winter'
+import {render,redrawYard} from './view.js?v=stationery'
 import {flit} from './motion.js?v=feedback'
 import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=harvest'
 import {$,icons} from '../plots/works.js?v=harvest'
@@ -197,19 +197,34 @@ export function start(back){
    el.remove();actors.delete(id)
   }
  }
- let hud=0
+ let hud=0,background
+ function cancelClock(){
+  cancelAnimationFrame(raf)
+  clearInterval(background)
+ }
+ // Hidden tabs suspend animation frames. Tick without rendering, and never
+ // replay a long backlog if the browser also suspends timers.
+ function visibility(){
+  cancelClock()
+  if(paused)return
+  last=performance.now();hud=0
+  if(document.hidden)background=setInterval(()=>frame(performance.now()),250)
+  else raf=requestAnimationFrame(frame)
+ }
  function frame(now){
   if(paused)return
-  let dt=last?Math.min(.12,(now-last)/1000):0
+  const hidden=document.hidden
+  let dt=Math.min(hidden?1.2:.12,(now-last)/1000)
   last=now
   while(dt>0){const step=Math.min(.02,dt);model.tick(step);dt-=step}
+  if(hidden&&!s.end){remember();return}
   paint()
   if(now>=hud){updateHUD();hud=now+130}
   if(s.end){stop();loseSound();return}
   raf=requestAnimationFrame(frame)
  }
  function stop(){
-  paused=true;digging=false;cancelAnimationFrame(raf)
+  paused=true;digging=false;cancelClock()
   pauseLoop()
   updateHUD()
   score.classList.toggle('lost',!!s.end)
@@ -224,15 +239,13 @@ export function start(back){
   unlockEffects();beginMusic()
   score.close()
   redrawYard()
-  paused=false;last=0;hud=0;raf=requestAnimationFrame(frame)
-  if(document.hidden)stop()
+  paused=false;visibility()
  }
  function restart(){
   resetReel()
   shownCap=0;digging=false;message.hidden=true
   model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
  }
- function visibility(){if(document.hidden&&!paused)stop()}
  function key(e){
   if(e.key!=='Escape'||paused)return
   e.preventDefault()
@@ -249,7 +262,7 @@ export function start(back){
  score.oncancel=e=>{e.preventDefault();if(!s.end)resume();else $('#leave').click()}
  function exit(){
   resetReel()
-  paused=true;cancelAnimationFrame(raf)
+  paused=true;cancelClock()
   $('#sharePanel').close()
   score.close();panel.hidden=true;$('footer').hidden=false;main.className='';main.ariaLabel='作品'
   document.removeEventListener('visibilitychange',visibility)

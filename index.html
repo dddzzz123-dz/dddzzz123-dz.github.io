@@ -32,6 +32,7 @@
 </style>
 <link rel="stylesheet" href="../garden.css">
 <link rel="stylesheet" href="moon.css?v=letter">
+<link rel="stylesheet" href="letter.css?v=stationery">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="preload" href="sky.png" as="image">
 <link rel="preload" href="east.png" as="image">
@@ -49,9 +50,9 @@
  const delivery=import('./season.js').then(({seasonAt})=>{
   const skin=new URLSearchParams(location.search).get('skin')
   const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
-  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=pace')
+  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=steps')
  }).catch(error=>console.warn(error))
- import('./main.js?v=letter').then(async m=>{
+ import('./main.js?v=stationery').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)
@@ -71,10 +72,14 @@
  <div id="visitors" aria-hidden="true"><i></i><i></i><i></i></div>
  <button id="seal" aria-label="拆开来信" aria-controls="invitation"><img src="letter.png" alt=""></button>
  <div id="invitation" hidden>
-  <div id="letter"><img src="cipher.svg" alt="月眼密信"></div>
-  <div id="letterActions">
-   <button id="letterHome" aria-label="主页"><i data-lucide="house"></i></button>
-   <button id="letterFight" aria-label="战斗"><i data-lucide="swords"></i></button>
+  <div id="letter">
+   <button id="letterBody" aria-label="显示整封信" aria-describedby="ink">
+    <span id="ink"></span>
+   </button>
+   <div id="letterActions">
+    <button id="letterHome"><i data-lucide="house"></i>看看我做了啥</button>
+    <button id="letterFight"><i data-lucide="swords"></i>来一把</button>
+   </div>
   </div>
  </div>
  <button id="skip" class="wood" aria-label="直接看作品" title="直接看作品"><i data-lucide="skip-forward"></i></button>
@@ -91,6 +96,7 @@
 <section id="music" aria-label="音乐与音效" hidden>
  <div class="music-tools">
   <select id="track" aria-label="选择曲目">
+   <option value="watch">圣诞夜巡</option>
    <option value="grasswalk" selected>Grasswalk (In-Game)</option>
    <option value="1549916388">Grasswalk · Bandcamp</option>
    <option value="2520396159">Crazy Dave (Intro Theme)</option>

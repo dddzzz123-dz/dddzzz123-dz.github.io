@@ -5,13 +5,22 @@ const track=document.getElementById('track')
 const toggles=document.querySelectorAll('.music-toggle')
 const grasswalk=document.getElementById('grasswalk')
 grasswalk.volume=.32
+const watch=new Audio()
+watch.preload='none'
+watch.src='night-watch.mp3'
+watch.volume=.34
+watch.loop=true
+if(document.documentElement.dataset.skin==='christmas')track.value='watch'
+let playing=false
 const embedded=()=>/^\d+$/.test(track.value)
 let opener
 
 export function beginMusic(){
+ playing=true
+ if(track.value==='watch')watch.play().catch(()=>{})
  if(track.value==='grasswalk'&&grasswalk.paused){
   grasswalk.play().catch(error=>{
-   if(error.name==='AbortError'||track.value!=='grasswalk')return
+   if(!playing||error.name==='AbortError'||track.value!=='grasswalk')return
    track.value='garden'
    unlock();startLoop()
   })
@@ -19,22 +28,30 @@ export function beginMusic(){
  if(track.value==='garden'){unlock();startLoop()}
 }
 export function pauseLoop(){
+ playing=false
+ watch.pause()
+ host.replaceChildren()
  grasswalk.pause()
  pauseScore()
 }
 function stopLocal(){
+ watch.pause()
+ watch.currentTime=0
  grasswalk.pause()
  grasswalk.currentTime=0
  stopLoop()
 }
 export function endMusic(){
+ playing=false
+ host.replaceChildren()
  stopLocal()
  setOpen(false)
 }
 function loadTrack(){
  stopLocal()
  host.replaceChildren()
- host.hidden=!embedded()
+ host.hidden=!playing||!embedded()
+ if(!playing)return
  if(host.hidden){
   beginMusic()
   return

@@ -1,12 +1,13 @@
 import {projects} from '../plots/projects.js?v=harvest'
 import {arrange,capacity} from '../plots/layout.js'
-import {render,ready} from './view.js?v=winter'
+import {render,ready} from './view.js?v=stationery'
 import {flower} from './flora.js?v=stocking'
 import {$,icons,openWork} from '../plots/works.js?v=harvest'
 import {flit} from './motion.js?v=feedback'
 import {chime,unlockEffects} from './effects.js?v=harvest'
-import {start} from './watch.js?v=stocking'
-import {beginMusic,endMusic} from './music.js?v=twins'
+import {start} from './watch.js?v=stationery'
+import {endMusic} from './music.js?v=invitation'
+import {showLetter,finishLetter} from './letter.js?v=note'
 import {flourish} from './flourish.js?v=harvest'
 import './weather.js?v=winter'
 
@@ -71,11 +72,13 @@ const arrival=$('#arrival'),seal=$('#seal')
 if(history.state?.defending)history.replaceState(null,'')
 let timer
 function garden(){
+ finishLetter()
  arrival.hidden=true;game=null;endMusic()
  $('footer').hidden=false;draw()
 }
 function play(){
  if(game)return
+ finishLetter()
  arrival.hidden=true;$('#pages').hidden=true
  game=start(()=>{
   garden()
@@ -84,7 +87,7 @@ function play(){
  })
 }
 function enterBattle(){
- unlockEffects();beginMusic()
+ unlockEffects()
  history.pushState({defending:true},'')
  play()
 }
@@ -92,7 +95,8 @@ seal.onclick=()=>{
  seal.hidden=true
  $('#skip').hidden=true
  $('#invitation').hidden=false
- $('#letterHome').focus({preventScroll:true})
+ showLetter()
+ $('#letterBody').focus({preventScroll:true})
 }
 function goHome(){
  unlockEffects();garden()
@@ -121,7 +125,7 @@ const art=['east.png','bloom.png','dealer.png','monsters/A1.png','monsters/B1.pn
  img.src=src
  return img.decode()
 })
-export const assets=[ready,...art,$('#letter img').decode()]
+export const assets=[ready,...art]
 export const prepared=Promise.all(assets)
  .then(()=>$('#seal img').decode()).then(layout)
 

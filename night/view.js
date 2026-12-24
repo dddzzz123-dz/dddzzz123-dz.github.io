@@ -13,6 +13,8 @@ const phone=()=>innerHeight>innerWidth*1.12
 // A midnight change only repaints the scenery, never the running game.
 const firstSeason=followSeason(async(name,path)=>{
  const seal=document.querySelector('#seal img')
+ const letter=document.getElementById('letter')
+ letter.classList.remove('stationery')
  garden=original
  seal.src='letter.png'
  canvas.style.backgroundImage=''
@@ -21,9 +23,12 @@ const firstSeason=followSeason(async(name,path)=>{
  const yard=new Image(),envelope=new Image()
  yard.src=path+'sky.png'
  envelope.src=path+'letter.png'
- try{await Promise.all([yard.decode(),envelope.decode()])}
+ const paper=name==='christmas'?new Image():null
+ if(paper)paper.src=path+'stationery.png'
+ try{await Promise.all([yard.decode(),envelope.decode(),paper?.decode().catch(()=>{})])}
  catch{return}
  if(document.documentElement.dataset.skin!==name)return
+ letter.classList.toggle('stationery',paper?.naturalWidth>0)
  garden=yard
  seal.src=envelope.src
  canvas.style.backgroundImage='url("'+yard.src+'")'

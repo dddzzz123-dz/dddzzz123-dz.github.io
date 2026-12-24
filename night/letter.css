@@ -1,0 +1,97 @@
+#invitation{top:50%}
+#letter{
+ width:min(500px,92vw);padding:44px 34px 32px;
+ font:600 19px/1.72 "YouYuan","Yuanti SC","Hiragino Maru Gothic ProN","Microsoft YaHei","PingFang SC",sans-serif;
+ rotate:-.8deg;color:#303239;background:#fffdf6;border:0;
+ box-shadow:0 2px 0 #e6e1d5,0 5px 9px #171a3330,0 22px 50px #13162c47
+}
+#letter:before{content:none}
+#letterBody{display:block;width:100%;text-align:center}
+#ink>span{display:block;text-wrap:balance}
+@media(max-width:385px),(max-height:485px){
+ #ink br{display:none}
+}
+#ink>span+span{margin-top:.95em}
+#ink>span:first-child{font-size:1.16em;font-weight:700}
+#ink>span>span{opacity:0}
+#ink .written{transition:opacity .14s ease-out;opacity:1}
+#letter.complete #ink span{opacity:1;transition:none}
+#letterActions{margin-top:26px;gap:38px;justify-content:center}
+#letter:not(.complete) #letterActions{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ #letter.complete #letterActions{animation:offer .3s ease-out both}
+}
+@keyframes offer{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#letterActions button{
+ width:auto;aspect-ratio:auto;height:46px;padding:0 3px;
+ background:none;border:none;box-shadow:none;border-radius:0;color:#166355;
+ font-size:17px;font-weight:700;white-space:nowrap
+}
+#letterActions #letterFight{color:#a33c39}
+#letterActions button:after{
+ content:'';position:absolute;inset:auto 0 5px;height:2px;
+ background:currentColor;opacity:.5;transform:rotate(-1deg);border-radius:50%
+}
+#letterActions button:is(:hover,:focus-visible):after{opacity:1}
+#letterActions svg{width:19px;height:19px;stroke-width:2;filter:none;flex:none}
+#letterActions button:focus-visible,#letterBody:focus-visible{outline-color:#166355}
+#stepSound{position:absolute;right:20px;bottom:20px;z-index:2;width:44px;height:44px;padding:0}
+@media(max-width:520px),(max-height:540px){
+ #letter{font-size:17px;line-height:1.64;padding:34px 23px 24px}
+ #letterActions{gap:26px;margin-top:20px}
+ #letterActions button{font-size:16px;gap:5px}
+}
+@media(max-width:385px){
+ #letter{font-size:16px;padding-inline:19px}
+ #letterActions button{font-size:15px}
+ #letterActions svg{width:17px;height:17px}
+}
+@media(max-height:485px){
+ #letter{width:min(628px,93vw);rotate:0deg;padding:24px 25px 18px;font-size:16px;line-height:1.5}
+ #ink>span+span{margin-top:.45em}
+ #letterActions{margin-top:12px}
+}
+@media(max-height:340px){
+ #letter{font-size:15px;line-height:1.3}
+}
+
+/* The ribbon and lower garland keep their proportions when the note grows taller. */
+[data-skin="christmas"] #letter.stationery{
+ container-type:inline-size;width:min(910px,101vw,144svh);padding:0;
+ background:none;box-shadow:none;color:#47291c;rotate:0deg;
+ filter:drop-shadow(0 8px 12px #0a102966)
+}
+#letter.stationery:after{
+ content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:url('skins/christmas/stationery.png') center/100% 100% no-repeat
+}
+#letter.stationery #ink>span>span{font-weight:400;-webkit-text-stroke:.024em}
+#letter.stationery #letterBody{
+ padding:24.5cqw 12.8cqw 0;font-size:2.47cqw;line-height:3.55cqw
+}
+#letter.stationery #ink>span:first-child{color:#832621;font-size:2.94cqw;line-height:3.15cqw}
+#letter.stationery #ink>span+span{margin-top:2.1cqw}
+#letter.stationery #ink br{display:block}
+#letter.stationery #letterActions{margin-top:1.1cqw;padding-bottom:13.54cqw;gap:6cqw}
+#letter.stationery #letterActions button{height:6cqw;font-size:2.4cqw}
+#letter.stationery #letterActions svg{width:1.12em;height:1.12em}
+@container (width < 660px){
+ #letter.stationery:after{
+  background:linear-gradient(#f9e9c9,#f9e9c9) center/89% calc(100% - 15cqw) no-repeat;
+  border-image:url('skins/christmas/stationery.png') 288 165 165 fill / 23.08cqw 13.22cqw 13.22cqw stretch
+ }
+ #letter.stationery #letterBody{padding-top:24cqw;font-size:clamp(15px,3.65cqw,18px);line-height:1.56}
+ #letter.stationery #ink>span:first-child{font-size:1.14em;line-height:1.5}
+ #letter.stationery #ink>span+span{margin-top:.58em}
+ #letter.stationery #letterActions{padding-bottom:13.5cqw;margin-top:2cqw}
+ #letter.stationery #letterActions button{height:44px;font-size:clamp(14px,3.6cqw,16px)}
+}
+@container (width < 370px){
+ #letter.stationery #ink br{display:none}
+ #letter.stationery #letterActions{gap:12px}
+}
+@media(max-height:458px) and (orientation:landscape){
+ #letter.stationery #letterBody{font-size:clamp(14px,2.8cqw,17px);line-height:1.35}
+ #letter.stationery #ink>span+span{margin-top:.3em}
+ #letter.stationery #letterActions{margin-top:.5cqw}
+}

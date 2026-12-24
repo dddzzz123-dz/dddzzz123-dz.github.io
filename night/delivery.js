@@ -1,5 +1,6 @@
 // All coordinates are relative to the runner's feet. No artwork downloads on the critical path.
 import {seasonAt} from './season.js'
+import {footsteps} from './steps.js'
 
 const root=document.documentElement, boot=document.querySelector('#boot')
 const canvas=boot.querySelector('canvas'), c=canvas.getContext('2d')
@@ -297,6 +298,7 @@ const travel=eve?4.4:6
 const duration=eve?7.5:6.35
 const start=performance.now()
 let frame,last=start,elapsed=0,done=0,shown=false,walk=0
+const steps=holiday&&!quiet.matches?footsteps(boot):null
 function draw(now){
  const dt=Math.min(.1,Math.max(0,(now-last)/1000))
  last=now
@@ -323,6 +325,7 @@ function draw(now){
  const night=still?2:(elapsed-travel-.2)*.88
  const moving=!still&&progress<1
  walk+=dt*(moving?9.5:2)
+ steps?.update(moving,walk)
  const x=-200+p*(eve?432:467),y=moving?sin(walk*2)*1.3:0
  const box=x-130+sin(walk-.6)*2
  const peek=still?1:ease((t%3.25-.32)*2)*ease((2.92-t%3.25)*2)
@@ -357,6 +360,7 @@ function draw(now){
  frame=requestAnimationFrame(draw)
 }
 function remove(){
+ steps?.stop()
  cancelAnimationFrame(frame)
  root.classList.remove('waiting')
  boot.remove()
