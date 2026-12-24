@@ -1,8 +1,11 @@
 import {startLoop,stopLoop,unlock,pauseLoop as pauseScore} from './score.js?v=nightfall3'
 const panel=document.getElementById('music')
-const host=document.getElementById('bandcamp')
 const track=document.getElementById('track')
 const toggles=document.querySelectorAll('.music-toggle')
+const playButton=document.getElementById('playMusic')
+const status=document.getElementById('musicStatus')
+const combat=document.getElementById('combat')
+const sound=document.getElementById('sound')
 const grasswalk=document.getElementById('grasswalk')
 grasswalk.volume=.32
 const watch=new Audio()
@@ -11,74 +14,90 @@ watch.src='night-watch.mp3'
 watch.volume=.34
 watch.loop=true
 if(document.documentElement.dataset.skin==='christmas')track.value='watch'
-let playing=false
-const embedded=()=>/^\d+$/.test(track.value)
-let opener
+let playing=false,wanted=false,battleSession=false,attempt=0,opener
 
-export function beginMusic(){
- playing=true
- if(track.value==='watch')watch.play().catch(()=>{})
- if(track.value==='grasswalk'&&grasswalk.paused){
-  grasswalk.play().catch(error=>{
-   if(!playing||error.name==='AbortError'||track.value!=='grasswalk')return
-   track.value='garden'
-   unlock();startLoop()
-  })
- }
- if(track.value==='garden'){unlock();startLoop()}
+function syncScene(){
+ const battle=!combat.hidden
+ panel.dataset.scene=battle?'battle':'home'
+ document.getElementById('musicHeading').textContent=battle?'音乐与音效':'音乐'
+ document.getElementById('insectControl').hidden=!battle
+ const label=battle?'操作与打击音效':'操作音效'
+ document.getElementById('soundLabel').textContent=label
+ sound.title=(sound.getAttribute('aria-pressed')==='true'?'关闭':'打开')+label
+ sound.setAttribute('aria-label',sound.title)
 }
-export function pauseLoop(){
+function showError(message=''){
+ status.textContent=message
+ status.hidden=!message
+}
+function paint(){
+ playButton.setAttribute('aria-pressed',String(playing))
+ playButton.title=playing?'暂停音乐':'播放音乐'
+ playButton.setAttribute('aria-label',playButton.title)
+ playButton.innerHTML='<i data-lucide="'+(playing?'pause':'play')+'"></i>'
+ window.lucide?.createIcons()
+}
+function pausePlayback(){
+ attempt++
  playing=false
- watch.pause()
- host.replaceChildren()
- grasswalk.pause()
- pauseScore()
+ watch.pause();grasswalk.pause();pauseScore()
+ paint()
 }
-function stopLocal(){
- watch.pause()
- watch.currentTime=0
- grasswalk.pause()
- grasswalk.currentTime=0
+function resetTracks(){
+ pausePlayback()
+ watch.currentTime=0;grasswalk.currentTime=0
  stopLoop()
 }
+function playCurrent(){
+ if(playing)return
+ showError()
+ const current=++attempt
+ playing=true
+ paint()
+ if(track.value==='garden'){unlock();startLoop();return}
+ const audio=track.value==='watch'?watch:grasswalk
+ audio.play().catch(error=>{
+  if(current!==attempt||error.name==='AbortError')return
+  playing=false;wanted=false;paint()
+  showError('暂时无法播放，请点击重试。')
+ })
+}
+// A new battle retains the previous behavior of starting its soundtrack.
+// Pausing a round does not discard a user's manual mute choice.
+export function beginMusic(){
+ syncScene()
+ if(!battleSession){battleSession=true;wanted=true}
+ if(wanted)playCurrent()
+}
+export function pauseLoop(){pausePlayback()}
 export function endMusic(){
- playing=false
- host.replaceChildren()
- stopLocal()
- setOpen(false)
+ battleSession=false;wanted=false;resetTracks()
+ showError();syncScene();setOpen(false)
 }
-function loadTrack(){
- stopLocal()
- host.replaceChildren()
- host.hidden=!playing||!embedded()
- if(!playing)return
- if(host.hidden){
-  beginMusic()
-  return
- }
- const frame=document.createElement('iframe')
- frame.allow='autoplay'
- frame.title='Laura Shigihara · '+track.selectedOptions[0].textContent
- frame.src='https://bandcamp.com/EmbeddedPlayer/album=1420100316/size=small/bgcol=ffffff/linkcol=2ebd35/track='+track.value+'/transparent=true/'
- host.replaceChildren(frame)
-}
-// Keep the same browsing context when folding the panel or entering a round.
 function setOpen(open,restoreFocus=false){
- if(open&&!host.firstElementChild&&embedded())loadTrack()
+ syncScene()
  panel.hidden=!open
  for(const button of toggles)button.setAttribute('aria-expanded',String(open))
- if(open)track.focus({preventScroll:true})
+ if(open)playButton.focus({preventScroll:true})
  else if(restoreFocus)opener?.focus({preventScroll:true})
 }
 for(const button of toggles)button.onclick=()=>{
  opener=button
  setOpen(panel.hidden)
 }
-track.onchange=loadTrack
+playButton.onclick=()=>{
+ if(playing){wanted=false;pausePlayback()}
+ else{wanted=true;playCurrent()}
+}
+track.onchange=()=>{
+ const continuePlaying=playing
+ resetTracks()
+ showError()
+ if(continuePlaying){wanted=true;playCurrent()}
+}
 document.getElementById('foldMusic').onclick=()=>setOpen(false,true)
 document.getElementById('stopMusic').onclick=()=>{
- track.value='off';loadTrack()
- setOpen(false,true)
+ wanted=false;resetTracks();showError()
 }
 document.addEventListener('click',e=>{
  if(!panel.hidden&&!e.target.closest('#music,.music-toggle'))setOpen(false)
@@ -90,3 +109,4 @@ document.addEventListener('keydown',e=>{
   setOpen(false,true)
  }
 },true)
+syncScene();paint()
