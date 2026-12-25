@@ -52,7 +52,7 @@
   const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
   if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=steps')
  }).catch(error=>console.warn(error))
- import('./main.js?v=reply').then(async m=>{
+ import('./main.js?v=message').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)
@@ -87,13 +87,13 @@
 <nav id="pages" hidden><button class="wood" id="prev" aria-label="上一块地"><i data-lucide="chevron-left"></i></button><span></span><button id="next" class="wood" aria-label="下一块地"><i data-lucide="chevron-right"></i></button></nav>
 <footer hidden>
  <a id="github" class="wood" target="_blank" rel="noopener" aria-label="GitHub · dddzzz123-dz" href="https://github.com/dddzzz123-dz"><i data-lucide="github"></i></a>
- <button id="mail" class="wood" aria-label="给我回信" data-form="https://docs.google.com/forms/d/e/1FAIpQLSfsexGESJpImidavideGUJBJ90CpXBRNZnzyOfvt01Vhsimng/viewform"><i data-lucide="mail"></i></button>
+ <button id="mail" class="wood" aria-label="留言" data-form="https://docs.google.com/forms/d/e/1FAIpQLSfsexGESJpImidavideGUJBJ90CpXBRNZnzyOfvt01Vhsimng/viewform"><i data-lucide="mail"></i></button>
  <button id="play" class="wood" aria-label="战斗"><i data-lucide="swords"></i></button>
  <button id="catalog" class="wood" aria-label="全部作品"><i data-lucide="book-open"></i></button>
  <button class="wood music-toggle" aria-label="音乐" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
 </footer>
 <div id="replyChoices" popover hidden>
- <a target="_blank" rel="noopener noreferrer"><i data-lucide="mail"></i>给我回信<i data-lucide="arrow-up-right"></i></a>
+ <a target="_blank" rel="noopener noreferrer"><i data-lucide="mail"></i>留言<i data-lucide="arrow-up-right"></i></a>
  <button type="button"><i data-lucide="copy"></i>复制邮箱</button>
 </div>
 <audio id="grasswalk" preload="metadata" loop src="./grasswalk.mp3"></audio>

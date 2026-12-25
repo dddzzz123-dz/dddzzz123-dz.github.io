@@ -106,7 +106,7 @@ if(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(mail.data
   email.innerHTML=ico('copy')+'复制邮箱'
   email.onclick=copyEmail
   tabs.replaceChildren(email)
-  showFrame(embed,'给我回信',form)
+  showFrame(embed,mail.getAttribute('aria-label'),form)
  }
 }else{
  mail.ariaLabel='复制邮箱'

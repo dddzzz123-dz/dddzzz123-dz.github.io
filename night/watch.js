@@ -6,7 +6,7 @@ import {flower,hybridName} from './flora.js?v=stocking'
 import {render,redrawYard} from './view.js?v=seasonal-paper'
 import {flit} from './motion.js?v=feedback'
 import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=portfolio-20261225'
-import {$,icons} from '../plots/works.js?v=reply'
+import {$,icons} from '../plots/works.js?v=message'
 
 import {shareRun} from './share.js?v=stocking'
 import {reviveReel} from './reel.js?v=portfolio-20261225'
