@@ -7,9 +7,9 @@ const list=$('#list'),viewer=$('#viewer'),stage=$('#stage'),tabs=$('#tabs'),ext=
 const parts=p=>p.items||[p]
 let timer
 export function notice(msg){
- const out=$('output')
+ const out=$('output[role="status"]')
  clearTimeout(timer)
- ;(list.open?list:document.body).append(out);out.textContent=msg;out.hidden=false
+ ;(viewer.open?viewer:list.open?list:document.body).append(out);out.textContent=msg;out.hidden=false
  timer=setTimeout(()=>out.hidden=true,2200)
 }
 async function copy(value){
@@ -60,7 +60,7 @@ export function openWork(p,item=parts(p)[0]){
  if(!p.items){window.open(item.url,'_blank','noopener');return}
  const url=new URL(item.url,document.baseURI)
  if(item.live)url.searchParams.set('v',String(Date.now()))
- ext.href=url.href;tabs.replaceChildren()
+ tabs.replaceChildren()
  for(const it of parts(p)){
   const b=document.createElement(it.external?'a':'button')
   b.textContent=it.title
@@ -68,18 +68,50 @@ export function openWork(p,item=parts(p)[0]){
   else{b.setAttribute('aria-pressed',it===item);b.onclick=()=>{if(it!==item)openWork(p,it)}}
   tabs.append(b)
  }
+ showFrame(url,item.title)
+ tabs.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function showFrame(url,title,external=url){
+ ext.href=external.href
+ viewer.ariaLabel=title
  const frame=document.createElement('iframe')
  stage.setAttribute('aria-busy','true')
  frame.onload=()=>{if(frame.parentNode===stage)stage.removeAttribute('aria-busy')}
- frame.src=url.href;frame.title=item.title;frame.allowFullscreen=true
+ frame.src=url.href;frame.title=title;frame.allowFullscreen=true
  stage.replaceChildren(frame)
  if(!viewer.open)viewer.showModal()
- tabs.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
  icons()
 }
 viewer.onclose=()=>stage.replaceChildren()
 $('#catalog').onclick=()=>catalog()
-$('#mail').onclick=()=>copy('daisyblue6600@gmail.com')
+const mail=$('#mail')
+const copyEmail=()=>copy('daisyblue6600@gmail.com')
+// Never embed an editor URL. Fall back to email if the form is removed.
+if(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(mail.dataset.form)){
+ const form=new URL(mail.dataset.form)
+ const choices=$('#replyChoices')
+ if(choices.togglePopover)choices.hidden=false
+ const mobile=matchMedia('(max-width:700px), (pointer:coarse)')
+ $('#replyChoices a').href=form.href
+ $('#replyChoices a').onclick=()=>choices.hidePopover()
+ $('#replyChoices button').onclick=()=>{choices.hidePopover();copyEmail()}
+ mail.onclick=()=>{
+  if(mobile.matches&&choices.togglePopover){
+   choices.togglePopover({source:mail})
+   return
+  }
+  const embed=new URL(form)
+  embed.searchParams.set('embedded','true')
+  const email=document.createElement('button')
+  email.innerHTML=ico('copy')+'复制邮箱'
+  email.onclick=copyEmail
+  tabs.replaceChildren(email)
+  showFrame(embed,'给我回信',form)
+ }
+}else{
+ mail.ariaLabel='复制邮箱'
+ mail.onclick=copyEmail
+}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close())
 for(const panel of [list,viewer]){
  const expand=panel.querySelector('[data-expand]')

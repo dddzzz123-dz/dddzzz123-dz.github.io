@@ -93,6 +93,15 @@ dialog:not(.expanded) [data-expand] svg:last-child,.expanded [data-expand] svg:f
 @media(prefers-reduced-motion:reduce){.sprite{animation:none}}
 #clouds{position:fixed;top:0;left:0;width:100%;pointer-events:none}
 footer,#pages{z-index:5}
+#replyChoices{
+ position:fixed;inset:auto 0 calc(max(13px,2.5%) + 74px);margin:auto;
+ padding:5px;background:#191420;color:#fff0b7;border:1px solid #c89e56;
+ border-radius:7px;box-shadow:0 6px 20px #0a081650;font-size:16px
+}
+#replyChoices :is(a,button){width:100%;min-height:46px;padding:0 14px;justify-content:flex-start;gap:10px}
+#replyChoices svg{width:19px;height:19px}
+#replyChoices button{border-top:1px solid #c89e5659}
+#replyChoices :is(a,button):is(:hover,:active){background:#453245}
 footer{bottom:max(13px,2.5%);gap:12px}
 footer .wood,footer #mail{width:62px;min-height:62px;padding:0;transform:none}
 footer .wood svg{width:30px;height:30px;stroke-width:2.3}
