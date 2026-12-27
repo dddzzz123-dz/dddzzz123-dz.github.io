@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <base href="./night/">
 <title>dddzzz123-dz</title>
+<link rel="modulepreload" href="season.js">
+<link rel="modulepreload" href="steps.js">
+<script type="module" id="opening" blocking="render" src="delivery.js?v=first-frame"></script>
 <style>
  html.waiting{background:#101439}
  .waiting body>:not(#boot),html:not(.waiting,.delivery) #boot{display:none!important}
- #boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;color:#ffda79}
- #boot i{width:42px;height:42px;border-radius:50%;box-shadow:inset 10px -5px currentColor;animation:moonrise 1.2s ease-in-out infinite alternate}
+ #boot{position:fixed;inset:0;display:grid;place-items:center;background:#101439;color:#ffda79;z-index:10}
  @keyframes moonrise{to{transform:translateY(-6px) rotate(-22deg)}}
- @media(prefers-reduced-motion:reduce){#boot i{animation:none}}
- #boot a{color:inherit;font:16px sans-serif}
- #boot:not(.cart) canvas,#boot.cart i{display:none}
- #boot.cart{place-content:stretch;place-items:center;background:#101439;z-index:10}
- #boot.cart a{position:absolute;bottom:10%}
+ #boot a{position:absolute;bottom:10%;color:inherit;font:16px sans-serif}
  #boot canvas{width:min(100%,850px,164svh);aspect-ratio:2;display:block}
+ #stepSound:has(>i[data-lucide]){visibility:hidden}
  #skipDelivery{position:absolute;inset:0;width:100%;height:100%;outline-offset:-5px}
  .delivery #boot{pointer-events:none;animation:dissolve .82s both}
  .delivery #arrival{z-index:11}
@@ -47,11 +46,7 @@
  document.getElementById('retry').href=location.href
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
- const delivery=import('./season.js').then(({seasonAt})=>{
-  const skin=new URLSearchParams(location.search).get('skin')
-  const active=['classic','newyear','christmas'].includes(skin)?skin:seasonAt(Date.now())
-  if(active!=='classic'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)return import('./delivery.js?v=steps')
- }).catch(error=>console.warn(error))
+ const delivery=import(document.getElementById('opening').src).catch(error=>console.warn(error))
  import('./main.js?v=message').then(async m=>{
   const scene=await delivery
   await m.prepared
@@ -63,7 +58,7 @@
 <link rel="preload" href="letter.png" as="image">
 </head>
 <body>
-<div id="boot" role="status" aria-label="加载中"><i></i><canvas width="800" height="400" aria-hidden="true"></canvas><a id="retry" href="" hidden>重新加载</a></div>
+<div id="boot" role="status" aria-label="加载中"><canvas width="800" height="400" aria-hidden="true"></canvas><a id="retry" href="" hidden>重新加载</a></div>
 <canvas id="yard" aria-hidden="true"></canvas>
 <canvas id="flight" aria-hidden="true"></canvas>
 <canvas id="clouds" aria-hidden="true"></canvas>

@@ -357,7 +357,7 @@ function draw(now){
   star(box+sin(i*3.8)*end*105,-75+cos(i*3.8)*end*96,4+i%5,'#ffed8c',end*PI)
  }
  c.globalAlpha=1
- frame=requestAnimationFrame(draw)
+ frame=still?null:requestAnimationFrame(draw)
 }
 function remove(){
  steps?.stop()
@@ -371,8 +371,7 @@ skip.ariaLabel='跳过动画'
 skip.onclick=remove
 export function reveal(){
  shown=true
- if(quiet.matches||document.hidden)return remove()
+ if(frame===null||quiet.matches||document.hidden)return remove()
  if(elapsed<duration)boot.append(skip)
 }
 draw(start)
-boot.classList.add('cart')
