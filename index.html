@@ -47,7 +47,7 @@
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
  const delivery=import(document.getElementById('opening').src).catch(error=>console.warn(error))
- import('./main.js?v=message').then(async m=>{
+ import('./main.js?v=feishu-message-20261229').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)
@@ -82,7 +82,7 @@
 <nav id="pages" hidden><button class="wood" id="prev" aria-label="上一块地"><i data-lucide="chevron-left"></i></button><span></span><button id="next" class="wood" aria-label="下一块地"><i data-lucide="chevron-right"></i></button></nav>
 <footer hidden>
  <a id="github" class="wood" target="_blank" rel="noopener" aria-label="GitHub · dddzzz123-dz" href="https://github.com/dddzzz123-dz"><i data-lucide="github"></i></a>
- <button id="mail" class="wood" aria-label="留言" data-form="https://docs.google.com/forms/d/e/1FAIpQLSfsexGESJpImidavideGUJBJ90CpXBRNZnzyOfvt01Vhsimng/viewform"><i data-lucide="mail"></i></button>
+ <button id="mail" class="wood" aria-label="留言" data-form="https://qcndzcpsizmh.feishu.cn/share/base/shrcnz3kUlLK2puS10kcdFhBgSf"><i data-lucide="mail"></i></button>
  <button id="play" class="wood" aria-label="战斗"><i data-lucide="swords"></i></button>
  <button id="catalog" class="wood" aria-label="全部作品"><i data-lucide="book-open"></i></button>
  <button class="wood music-toggle" aria-label="音乐" aria-expanded="false" aria-controls="music"><i data-lucide="music"></i></button>
