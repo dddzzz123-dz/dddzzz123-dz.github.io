@@ -87,7 +87,9 @@ $('#catalog').onclick=()=>catalog()
 const mail=$('#mail')
 const copyEmail=()=>copy('daisyblue6600@gmail.com')
 // Never embed an editor URL. Fall back to email if the form is removed.
-if(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(mail.dataset.form)){
+const googleForm=/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(mail.dataset.form)
+const feishuForm=/^https:\/\/[\w-]+\.feishu\.cn\/share\/base\/shrcn[\w-]+$/.test(mail.dataset.form)
+if(googleForm||feishuForm){
  const form=new URL(mail.dataset.form)
  const choices=$('#replyChoices')
  if(choices.togglePopover)choices.hidden=false
@@ -96,10 +98,11 @@ if(/^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform$/.test(mail.data
  $('#replyChoices a').onclick=()=>choices.hidePopover()
  $('#replyChoices button').onclick=()=>{choices.hidePopover();copyEmail()}
  mail.onclick=()=>{
-  if(mobile.matches&&choices.togglePopover){
+  if((feishuForm||mobile.matches)&&choices.togglePopover){
    choices.togglePopover({source:mail})
    return
   }
+  if(feishuForm){window.open(form.href,'_blank','noopener,noreferrer');return}
   const embed=new URL(form)
   embed.searchParams.set('embedded','true')
   const email=document.createElement('button')
