@@ -9,6 +9,7 @@ import {start} from './watch.js?v=message'
 import {endMusic} from './music.js?v=portfolio-20261225'
 import {showLetter,finishLetter} from './letter.js?v=note'
 import {flourish} from './flourish.js?v=harvest'
+import {gachaFlower,turnCrank} from './gacha.js'
 import './weather.js?v=winter'
 
 const main=$('main')
@@ -32,7 +33,8 @@ function draw(){
   tile.style.clipPath='polygon('+corners.map(([x,y])=>x+'px '+y+'px').join(',')+')'
   const b=document.createElement('button')
   b.className='spec';b.dataset.at=slot;b.ariaLabel=p.title
-  b.innerHTML=flower(p.kind)
+  const gacha=p.kind==='gacha'
+  b.innerHTML=gacha?gachaFlower:flower(p.kind)
   const previous=cells.findIndex(cell=>cell.x===x&&cell.y===y-1)
   const neighbor=previous>=0&&beds.get(page*capacity+previous+1)
   const space=neighbor?Math.min(w,v-cells[previous].v):Math.min(w*1.07,h*(y===0?1.64:1.44))
@@ -46,6 +48,7 @@ function draw(){
   const source=p.items&&projects.find(work=>work.items===p.items)
   b.onclick=tile.onclick=()=>openWork(source||p)
   function preview(){
+   if(gacha)return turnCrank(b,u,v,size)
    flourish(main,b,p.kind%6,u,v,size)
    flit(u,v-size*.54,p.kind??i);chime(i)
   }
@@ -120,7 +123,7 @@ function layout(){
 window.addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(layout,80)})
 icons()
 // Only reveal controls once their art, event handlers and first frame are ready.
-const art=['east.png','bloom.png','dealer.png','monsters/A1.png','monsters/B1.png','monsters/C1.png'].map(src=>{
+const art=['east.png','bloom.png','dealer.png','gacha/flower.webp','gacha/capsule.webp','monsters/A1.png','monsters/B1.png','monsters/C1.png'].map(src=>{
  const img=new Image()
  img.src=src
  return img.decode()

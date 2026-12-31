@@ -11,6 +11,8 @@ export const projects=[
   items:[{title:'奶蛋桌宠',url:site+'naidan/',live:true}]},
  {title:'打把牌',category:'兴趣',slot:25,kind:2,
   items:[{title:'打把牌',url:'../game/'}]},
+ {title:'奶娃扭蛋',category:'兴趣',slot:9,kind:'gacha',
+  items:[page('奶娃扭蛋','naiwa-gacha-web')]},
  {title:'选课板',category:'学习',slot:6,kind:3,
   items:[page('选课板','cityu-msaib-course-board')]},
  {title:'期末复习',category:'学习',slot:21,kind:4,

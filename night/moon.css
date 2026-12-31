@@ -109,6 +109,15 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 .sprite.bloom{background-image:url('bloom.png');background-size:200% 100%;transform-origin:50% 94%}
 .bloom.s1{background-position:0 0}
 .bloom.s2{background:url('dealer.png') center bottom/contain no-repeat}
+.sprite.gacha{background:url('gacha/flower.webp') center/contain no-repeat;transform-origin:48% 96%}
+.spec:has(.gacha) span{bottom:calc(113% + 6px)}
+/* Keep the gripping fingers above the rotating centre of the dial. */
+.gacha b{position:absolute;inset:0;background:inherit}
+.gacha .dial{clip-path:ellipse(7.1% 7.3% at 40.9% 57.4%);transform-origin:40.9% 57.4%}
+.gacha .paw{clip-path:polygon(43% 52%,46% 50%,54% 48%,54% 55%,49% 55%,46% 56%,45% 54%,43% 54%);transform-origin:54% 50%}
+.gacha .gleam{background:linear-gradient(116deg,transparent 35%,#fffbd3cb 47%,transparent 57%) 100% 0/250% 100%;clip-path:ellipse(21% 11% at 30% 32%);opacity:0}
+.gacha-drop{position:fixed;pointer-events:none;z-index:10000;aspect-ratio:1;translate:-50% -50%;background:url('gacha/capsule.webp') center/contain no-repeat;filter:hue-rotate(var(--shell)) saturate(1.45) drop-shadow(1px 2px 1px #14201788)}
+.gacha-shadow{position:fixed;pointer-events:none;z-index:9000;aspect-ratio:4;translate:-50% -50%;background:#001c228f;border-radius:50%}
 .spec:is(.pointed,:focus-visible) .bloom.s1{animation:rock 1.35s ease-in-out infinite}
 .spec:is(.pointed,:focus-visible) .bloom.s2{animation:peek .56s ease-out}
 @keyframes rock{0%,100%{rotate:0deg}40%{rotate:4deg}75%{rotate:-2deg}}
