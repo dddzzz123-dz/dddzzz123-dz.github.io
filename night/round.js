@@ -6,7 +6,15 @@ export const plants=[
  {name:'奶蛙',effect:'三连发 · 范围溅射',role:'layers',cost:55,power:5,delay:1.45,hp:55,speed:4.8,burst:3},
  {name:'风铃',effect:'减速 45% · 持续 2 秒',role:'snowflake',cost:30,power:5,delay:1.25,hp:55,speed:4},
  {name:'鸢尾',effect:'整行穿透',role:'move-right',cost:45,power:10,delay:1.17,hp:50,speed:5},
- {name:'仙人掌',effect:'优先对空 · 速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6}
+ {name:'仙人掌',effect:'优先对空 · 速射',role:'zap',cost:35,power:6,delay:.5,hp:60,speed:6},
+ {name:'扭蛋花',effect:'每 6 秒召唤 · 对地 · 不融合',role:'dice-5',cost:65,delay:6,hp:75}
+]
+export const machine=6
+export const figures=[
+ {name:'奶娃',art:'01',chance:45,power:88,speed:1.22,hits:1},
+ {name:'心动奶娃',art:'03',chance:25,power:68,speed:1.1,hits:1,heal:40},
+ {name:'幸运奶娃',art:'05',chance:20,power:68,speed:1,hits:1,mana:14},
+ {name:'发光奶牛',art:'50',chance:10,power:108,speed:1.75,hits:3}
 ]
 export const unlockWave=3
 function manaLimit(waveNumber){
@@ -32,8 +40,8 @@ function traits(a,b){
   power:type?type.power*multiplier:0,
   delay:type?type.delay*(twin&&a===5 ? .5 : has(5)&&shot!==5 ? .72 : 1):0}
 }
-export function canGraft(unit,wave){
- return wave>=unlockWave&&unit.graft==null
+export function canGraft(unit,wave,selected){
+ return unit.kind!==machine&&selected!==machine&&wave>=unlockWave&&unit.graft==null
 }
 const bugs=[
  {hp:66,speed:.076,damage:15},
@@ -109,8 +117,53 @@ function invasion(number,seed){
  })
 }
 export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
- const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],end:''}
+ const s={cols,seed,revived:false,time:0,wave:0,lives:3,mana:125,kills:0,cold:0,cool:0,units:[],bugs:[],shots:[],walkers:[],end:''}
  let clock=-5,index=0,id=0,wave=invasion(0,seed)
+ // A separate draw stream keeps enemy schedules and cosmetic randomness independent.
+ let drawSeed=(seed^0x45ad173b)>>>0
+ function toss(u,target,boost){
+  drawSeed=(Math.imul(1664525,drawSeed)+1013904223)>>>0
+  let roll=drawSeed/4294967296*100
+  const figure=figures.findIndex(f=>(roll-=f.chance)<0)
+  const range=Math.min(1.6,Math.max(0,target.x-u.x-1.55))
+  s.shots.push({id:id++,kind:machine,figure,origin:u.x,x:u.x,y:u.y,range,age:0,
+   power:figures[figure].power*boost})
+  u.next=plants[machine].delay
+  u.kick=.42
+  events.gacha?.('turn')
+ }
+ function march(w,dt){
+  const f=figures[w.figure]
+  w.age+=dt
+  // The shell opens before the figure steps out. Catch enemies crossing the shell.
+  if(w.age<.32)return
+  const from=w.x
+  w.x+=dt*f.speed
+  for(const b of s.bugs){
+   if(b.kind===1||b.y!==w.y||b.hp<=0||w.struck.has(b.id))continue
+   if(b.x<from-.45||b.x>w.x+.42)continue
+   w.struck.add(b.id)
+   strike(w,b)
+   if(f.heal){
+    let ally
+    for(const u of s.units){
+     if(u.y===w.y&&u.hp<u.max&&(!ally||u.hp/u.max<ally.hp/ally.max))ally=u
+    }
+    if(ally){
+     const amount=Math.min(f.heal,ally.max-ally.hp)
+     ally.hp+=amount
+     ally.healed=(ally.healed||0)+1
+     ally.recovery=Math.ceil(amount)
+    }
+   }
+   if(f.mana){
+    const before=Math.floor(s.mana)
+    addMana(f.mana)
+    w.gain=Math.floor(s.mana)-before
+   }
+   if(w.struck.size>=f.hits)break
+  }
+ }
  const appearances=[0,0]
  s.manaCap=manaLimit(1)
  function addMana(amount){
@@ -121,7 +174,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   if(!type||s.end||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=cols||y<0||y>=4||s.mana<type.cost)return false
   const base=s.units.find(u=>u.x===x&&u.y===y)
   if(base){
-   if(!canGraft(base,s.wave+1))return false
+   if(!canGraft(base,s.wave+1,kind))return false
    const stats=traits(base.kind,kind)
    base.graft=kind
    base.hp+=stats.max-base.max
@@ -192,6 +245,18 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
      u.gain=Math.floor(s.mana)-before
     }
    }
+   if(u.kind===machine){
+    u.kick=Math.max(0,u.kick-dt)
+    u.next-=dt
+    if(u.next<=0){
+     let front
+     for(const b of s.bugs){
+      if(b.y===u.y&&b.kind!==1&&b.x>=u.x-.1&&(!front||b.x<front.x))front=b
+     }
+     if(front)toss(u,front,fusionBoost)
+    }
+    continue
+   }
    if(!u.power)continue
    u.kick=Math.max(0,u.kick-dt)
    u.next-=dt
@@ -218,6 +283,16 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   for(const p of s.shots){
    const from=p.x
    p.age+=dt
+   if(p.kind===machine){
+    p.progress=Math.min(1,p.age/.55)
+    p.x=p.origin+p.progress*p.range
+    if(p.progress===1){
+     p.hit=true
+     events.gacha?.('open')
+     s.walkers.push({id:id++,kind:machine,figure:p.figure,x:p.x,y:p.y,age:0,power:p.power,struck:new Set()})
+    }
+    continue
+   }
    if(p.target){
     // A minimum flight time keeps the arc visible even at point-blank range.
     p.progress=Math.min(1,p.age/(.48+.075*p.range))
@@ -244,6 +319,8 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
    }
   }
   s.shots=s.shots.filter(p=>!p.hit&&p.x<cols)
+  for(const w of s.walkers)march(w,dt)
+  s.walkers=s.walkers.filter(w=>w.x<cols&&w.struck.size<figures[w.figure].hits)
   for(const b of s.bugs){
    if(b.hp<=0){s.kills++;addMana(2);continue}
    b.flash-=dt;b.slow-=dt
@@ -255,7 +332,7 @@ export function round(cols,events={},seed=Math.floor(Math.random()*4294967296)){
   s.units=s.units.filter(u=>u.hp>0)
   if(s.lives<=0)s.end='lost'
   else if(index===wave.length&&!s.bugs.length){
-   s.wave++;wave=invasion(s.wave,seed);clock=-4;index=0;s.shots=[]
+   s.wave++;wave=invasion(s.wave,seed);clock=-4;index=0;s.shots=[];s.walkers=[]
    s.manaCap=manaLimit(s.wave+1)
    addMana(18)
    for(const u of s.units)if(u.graft!=null)u.hp=Math.min(u.max,u.hp+u.max*.12)

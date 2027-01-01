@@ -1,6 +1,7 @@
 import {projects} from '../plots/projects.js?v=portfolio-20261225'
 
 const reels=[
+ {file:'gacha-reel.mp4',kind:'gacha',name:'奶娃扭蛋'},
  {file:'naidan-reel.mp4',kind:1,name:'奶蛋桌宠',repo:'https://github.com/dddzzz123-dz/naidan'},
  {file:'frog-reel.mp4',kind:2,name:'奶蛙爱打牌'}
 ]
@@ -23,7 +24,8 @@ let last
 
 function nextReel(){
  try{last=localStorage.getItem(key)||last}catch{}
- return reels.find(r=>r.file!==last)
+ const previous=reels.findIndex(r=>r.file===last)
+ return reels[(previous+1)%reels.length]
 }
 
 // Keep a partly watched clip and any earned life until this round is over.

@@ -1,15 +1,17 @@
-import {round,plants,canGraft,unlockWave} from './round.js?v=winter'
+import {round,plants,canGraft,unlockWave,machine,figures} from './round.js?v=crank'
+import {gachaFlower} from './gacha.js'
+import {walkFigure,openCapsule} from './walk.js'
 import {monster,sizes} from './monsters.js?v=stocking'
 import {beginMusic,pauseLoop} from './music.js?v=portfolio-20261225'
-import {projectile,flight,impact} from './volley.js?v=winter'
+import {projectile,flight,impact} from './volley.js?v=walk'
 import {flower,hybridName} from './flora.js?v=stocking'
 import {render,redrawYard} from './view.js?v=seasonal-paper'
 import {flit} from './motion.js?v=feedback'
-import {chime,hit,bugCall,unlockEffects,loseSound} from './effects.js?v=portfolio-20261225'
+import {chime,hit,bugCall,unlockEffects,loseSound,gacha,stopGacha} from './effects.js?v=crank'
 import {$,icons} from '../plots/works.js?v=message'
 
 import {shareRun} from './share.js?v=stocking'
-import {reviveReel} from './reel.js?v=portfolio-20261225'
+import {reviveReel} from './reel.js?v=gacha-reel'
 
 export function start(back){
  const recordKey='dz-garden-best-wave'
@@ -40,11 +42,12 @@ export function start(back){
   clearTimeout(timeout)
   timeout=setTimeout(()=>{message.hidden=true},2200)
  }
- for(const kind of [1,5,0,3,4,2]){
+ const artwork=(kind,graft)=>kind===machine?gachaFlower:flower(kind,graft)
+ for(const kind of [1,5,0,3,4,2,machine]){
   const b=document.createElement('button'),p=plants[kind]
   b.className='wood';b.dataset.kind=kind
   b.ariaLabel=p.name+' · '+p.effect+' · '+p.cost+' 月光'
-  b.innerHTML='<i data-lucide="'+p.role+'"></i>'+flower(kind)+'<small>'+p.cost+'</small>'
+  b.innerHTML='<i data-lucide="'+p.role+'"></i>'+artwork(kind)+'<small>'+p.cost+'</small>'
   b.onclick=()=>{
    digging=false;selected=kind;chime(kind);updateHUD()
    if(matchMedia('(hover: none)').matches)note(p.name+' · '+p.effect)
@@ -78,7 +81,7 @@ export function start(back){
   for(const el of main.querySelectorAll('.plot')){
    const i=Number(el.dataset.i)
    const base=s.units.find(u=>u.x===i%cols&&u.y===Math.floor(i/cols))
-   const available=!digging&&base&&canGraft(base,number)
+   const available=!digging&&base&&canGraft(base,number,selected)
    el.classList.toggle('occupied',!!base)
    el.classList.toggle('merge',!!available)
    el.tabIndex=digging&&!base?-1:0
@@ -108,7 +111,8 @@ export function start(back){
      updateHUD()
      return
     }
-    if(base&&!canGraft(base,s.wave+1))return note(base.graft!=null?'已融合':'第 '+unlockWave+' 波解锁融合')
+    if(base&&(base.kind===machine||selected===machine))return note('扭蛋花不参与融合')
+    if(base&&!canGraft(base,s.wave+1,selected))return note(base.graft!=null?'已融合':'第 '+unlockWave+' 波解锁融合')
     if(!model.plant(x,y,selected))return note(s.mana<plants[selected].cost?'月光不足':'这格被占了')
     if(base){
      const effect=base.kind===selected
@@ -122,6 +126,15 @@ export function start(back){
   })
   paint();updateHUD()
  }
+ function reward(el,amount,heal=false){
+  const gain=document.createElement('b')
+  gain.className='gain'+(heal?' healing':'')
+  gain.textContent='+'+amount
+  gain.style.left=el.style.left
+  gain.style.top=(parseFloat(el.style.top)-parseFloat(el.style.width)*.8)+'px'
+  main.append(gain)
+  gain.onanimationend=()=>gain.remove()
+ }
  function actor(entity,role){
   const {x,y,id,kind}=entity
   const row=cells[y*cols],w=row.w
@@ -132,35 +145,41 @@ export function start(back){
     el.append(monster(kind,entity.variant))
     if(entity.variant)el.classList.add('alternate')
    }
-   if(role==='shot')el.innerHTML=projectile(entity)
+   if(role==='shot'&&kind!==machine)el.innerHTML=projectile(entity)
+   if(role==='walker'){
+    el.walker=entity
+    openCapsule(el,figures[entity.figure])
+   }
    actors.set(id,el);main.append(el)
   }
   const size=Math.min(w*1.04,row.h*1.12)
   const shot=role==='shot',bug=role==='bug'
-  const width=shot?(kind===0?Math.max(22,Math.min(58,size*.45)):Math.max(16,Math.min(37,size*.32))):bug?size*sizes[kind]:size
+  const width=shot&&kind===machine?size*.46:shot?(kind===0?Math.max(22,Math.min(58,size*.45)):Math.max(16,Math.min(37,size*.32))):bug?size*sizes[kind]:size
   el.style.width=width+'px'
   const launch=shot?Math.max(0,1-entity.age*6):0
-  const offset=shot?launch*([.3,.21,.43,.42,.32,.42][kind]*size-.2*w):0
+  const offset=shot&&kind===machine?launch*size*.18:shot?launch*([.3,.21,.43,.42,.32,.42][kind]*size-.2*w):0
   const height=shot?flight(el,entity,size):bug&&kind===1?size*.29:0
   el.style.left=row.u+w*x+offset+'px'
   el.style.top=row.v-height+'px'
+  if(role==='walker'){
+   el.style.zIndex=13+y*5
+   walkFigure(el,entity,figures[entity.figure])
+   return
+  }
   if(role==='guard'){
    if(!el.firstElementChild||el.graft!==entity.graft){
-    el.innerHTML=flower(kind,entity.graft)
+    el.innerHTML=artwork(kind,entity.graft)
     el.graft=entity.graft
     el.collected=entity.collected
+    el.healed=entity.healed
    }
+   if(el.healed!==entity.healed){el.healed=entity.healed;reward(el,entity.recovery,true)}
    if(el.collected!==entity.collected){
     el.collected=entity.collected
-    if(entity.gain){
-     const gain=document.createElement('b')
-     gain.className='gain';gain.textContent='+'+entity.gain
-     el.append(gain)
-     gain.onanimationend=()=>gain.remove()
-    }
+    if(entity.gain)reward(el,entity.gain)
    }
    el.classList.toggle('firing',entity.kick>.045)
-   el.classList.toggle('targetable',canGraft(entity,s.wave+1))
+   el.classList.toggle('targetable',canGraft(entity,s.wave+1,selected))
    if(!el.onclick)el.onclick=()=>main.querySelector('.plot[data-i="'+(y*cols+x)+'"]').click()
   }
   if(bug&&entity.hitId!==undefined&&entity.hitId!==el.hitId){
@@ -185,10 +204,14 @@ export function start(back){
  }
  function paint(){
   const active=new Set()
-  for(const [items,role] of [[s.units,'guard'],[s.bugs,'bug'],[s.shots,'shot']]){
+  for(const [items,role] of [[s.units,'guard'],[s.bugs,'bug'],[s.shots,'shot'],[s.walkers,'walker']]){
    for(const unit of items){active.add(unit.id);actor(unit,role)}
   }
   for(const [id,el] of actors)if(!active.has(id)){
+   if(el.walker){
+    if(el.walker.gain)reward(el,el.walker.gain)
+    if(el.walker.struck.size)impact(main,parseFloat(el.style.left),parseFloat(el.style.top)-parseFloat(el.style.width)*.4,machine,parseFloat(el.style.width))
+   }
    if(el.classList.contains('bug')){
     const x=parseFloat(el.style.left),y=parseFloat(el.style.top)-20
     flit(x,y,0)
@@ -199,6 +222,7 @@ export function start(back){
  }
  let hud=0,background
  function cancelClock(){
+  stopGacha()
   cancelAnimationFrame(raf)
   clearInterval(background)
  }
@@ -244,7 +268,7 @@ export function start(back){
  function restart(){
   resetReel()
   shownCap=0;digging=false;message.hidden=true
-  model=round(cols,{hit,bugCall});s=model.s;selected=5;resize();resume()
+  model=round(cols,{hit,bugCall,gacha});s=model.s;selected=5;resize();resume()
  }
  function key(e){
   if(e.key!=='Escape'||paused)return

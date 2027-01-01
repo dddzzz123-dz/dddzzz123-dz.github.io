@@ -10,7 +10,7 @@ const star='<path fill="#fff089" d="M24 3L30 16L45 18L34 29L37 44L24 36L11 44L14
 const bell='<path stroke="#052742" stroke-width="9" fill="none" d="M26 5Q48 24 26 43M15 12Q29 24 15 36"/><path stroke="#83fcff" stroke-width="5" fill="none" d="M26 5Q48 24 26 43M15 12Q29 24 15 36"/><circle cx="8" cy="24" r="5" fill="#ffde68"/>'
 const quill='<path fill="#be83ff" d="M3 9Q20 6 32 21L29 22L36 29Q16 34 7 23L13 22Z"/><path fill="#fff3b9" d="M31 24L45 33L29 31Z"/><path d="M9 14L32 27" stroke="#563675"/>'
 const wrench='<path fill="#d4e4de" d="M32 3L27 13L35 20L44 13Q46 29 30 27L16 42Q5 47 4 34L21 18Q18 5 32 3Z"/><circle cx="11" cy="36" r="3" fill="#f3ad32"/>'
-const colors=['#ff9948','#ffe484','#ff584c','#74faff','#cc88ff','#dafdea']
+const colors=['#ff9948','#ffe484','#ff584c','#74faff','#cc88ff','#dafdea','#95ffcd']
 export function projectile(p){
  const card='<rect x="8" y="3" width="32" height="42" rx="4" fill="#fff4cb"/><g stroke="none">'+pip[p.part%pip.length]+'</g>'
  const glyph=[pumpkin,p.part?star:moon,card,bell,quill,wrench][p.kind]
@@ -20,6 +20,10 @@ export function projectile(p){
 export function flight(el,p,size){
  const t=p.progress??Math.min(1,(p.x-p.origin)/p.range),arc=4*t*(1-t)
  const {kind:k,part}=p
+ if(k===6){
+  el.style.rotate=(540*(t-1))+'deg'
+  return size*(.18+.42*(1-t)+arc*.72)
+ }
  const start=[.45,.31,.68,.46,.53,.52][k]
  let height=start*(1-t)+(p.air ? .65 : .38)*t
  if(k===0)height+=arc*(.67+.09*p.range)

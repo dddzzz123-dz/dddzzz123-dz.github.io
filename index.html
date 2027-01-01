@@ -30,7 +30,7 @@
  }
 </style>
 <link rel="stylesheet" href="../garden.css">
-<link rel="stylesheet" href="moon.css?v=gacha">
+<link rel="stylesheet" href="moon.css?v=walk">
 <link rel="stylesheet" href="letter.css?v=seasonal-paper">
 <link rel="stylesheet" href="wardrobe.css">
 <link rel="preload" href="sky.png" as="image">
@@ -47,7 +47,7 @@
  const retry=()=>{document.getElementById('retry').hidden=false}
  const timer=setTimeout(retry,15000)
  const delivery=import(document.getElementById('opening').src).catch(error=>console.warn(error))
- import('./main.js?v=gacha-20261231').then(async m=>{
+ import('./main.js?v=gacha-reel').then(async m=>{
   const scene=await delivery
   await m.prepared
   clearTimeout(timer)

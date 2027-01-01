@@ -286,7 +286,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
  #tools :is(#shovel,#freeze){width:42px}
  #tools #freeze:has(span:not(:empty)) svg{width:13px}
 }
-@media(max-width:1000px){
+@media(max-width:1180px){
  #choices button{padding:0 6px;gap:3px}
  #choices .specimen{width:54px}
  #belt,#choices{gap:7px}
@@ -294,7 +294,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
  #choices button:first-child:after{left:-54px}
  #choices button:last-child:after{right:-54px}
 }
-@media(max-width:850px){
+@media(max-width:930px){
  #choices button{flex-direction:column;gap:0;padding:0 8px}
  #choices .specimen{width:48px}
  #choices small{font-size:16px}
@@ -310,7 +310,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
  #stats #pause{grid-column:2;grid-row:1/3;min-height:40px}
  #wave{font-size:12px;padding-bottom:3px}
  #belt{gap:5px;width:min(96%,524px)}
- #choices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1;gap:5px;min-width:0}
+ #choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));flex:1;gap:5px;min-width:0}
  #choices button{width:100%;padding:0}
  #choices button:first-child:after{left:-30px}
  #choices button:nth-child(2):after{left:-47px}
@@ -388,13 +388,13 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 @keyframes float{50%{translate:0 -8px;rotate:2deg}}
 @keyframes lurk{0%,100%{transform:translate(-16%,66%) rotate(-8deg)}30%,54%{transform:translate(10%,9%) rotate(3deg)}76%{transform:translate(22%,32%) rotate(-4deg)}}
 @keyframes unfold{from{transform:perspective(800px) rotateX(-78deg) scale(.65)}to{transform:none}}
-@media(min-width:651px) and (max-height:550px){
+@media(min-width:780px) and (max-height:550px){
  #choices button{flex-direction:row;gap:4px}
  #choices .specimen{width:39px}
  #choices small{font-size:16px}
 }
-@media(min-width:651px) and (max-width:700px) and (max-height:550px){
- #choices button{padding:0 1px}
+@media(min-width:651px) and (max-width:779px) and (max-height:550px){
+ #choices button{padding:0 8px}
 }
 @media(max-width:650px) and (max-height:550px){
  .battle~#music{top:58px;left:2%;width:min(418px,96%)}
@@ -439,7 +439,7 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
 .plot.merge:after{content:'✦';font-size:17px;left:calc(var(--cross) + 22%);bottom:9%}
 .plot.merge.ready:after{color:#f9d78c;text-shadow:0 1px 3px #100b20}
 .plot.merge.ready:is(:hover,:focus-visible):after{color:white;scale:1.4}
-.gain{position:absolute;top:4%;left:50%;color:#ffdf6b;text-shadow:1px 1px 2px #150b1b,-1px -1px 2px #150b1b;font:bold 21px Georgia;animation:harvest 1.25s ease-out both}
+.gain{position:absolute;pointer-events:none;z-index:46;color:#ffdf6b;text-shadow:1px 1px 2px #150b1b,-1px -1px 2px #150b1b;font:bold 21px Georgia;animation:harvest 1.25s ease-out both}
 @keyframes harvest{from{translate:-50% 0}70%{opacity:1}to{translate:-50% -145%;opacity:0}}
 @media(max-width:650px),(max-height:480px){
  #choices .wood>svg{height:19px;width:19px;padding:2px}
@@ -448,4 +448,26 @@ footer .wood svg{width:30px;height:30px;stroke-width:2.3}
  .gain{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){.gain{animation-duration:.5s}}
+.gain.healing{color:#9aff94}
+.shot.kind6,.walker b{background:url(gacha/capsule.webp) center/contain no-repeat}
+.shot.kind6:before{display:none}
+.walker{position:absolute;pointer-events:none;translate:-50% -90%;aspect-ratio:1}
+.walker:before{content:'';position:absolute;bottom:5%;left:23%;width:54%;height:11%;background:#041a2588;border-radius:50%}
+.walker i{position:absolute;inset:0;background-size:400% 400%;transform-origin:50% 90%;filter:drop-shadow(1px 1px 1px #291308) drop-shadow(-1px -1px .5px #291308)}
+.walker b{position:absolute;bottom:-5%;left:27%;width:46%;aspect-ratio:1;clip-path:polygon(0 0,100% 0,100% 41%,64% 57%,35% 58%,0 43%)}
+.walker b:last-child{clip-path:polygon(0 42%,35% 57%,64% 56%,100% 40%,100% 100%,0 100%)}
+@media(prefers-reduced-motion:no-preference){
+ .guard.firing .gacha .dial{animation:crank .34s ease-in-out}
+ .guard.firing .gacha .paw{animation:turnpaw .34s ease-in-out}
+ @keyframes crank{to{rotate:180deg}}
+ @keyframes turnpaw{50%{rotate:-24deg}}
+}
+@media(max-width:700px) and (min-width:651px) and (min-height:551px){
+ #choices button{padding-inline:4px}
+}
+@media(max-width:370px){
+ #choices{gap:3px}
+ #choices small{font-size:14px}
+ #choices .wood>svg{width:16px;height:16px;left:-3px}
+}
 
